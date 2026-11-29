@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 860" width="900" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">주문 요청을 보내는 일과 작업 순서를 관리하는 일</title>
+  <desc id="desc">주문 확정 요청을 받은 디스패처가 주문 오케스트레이터를 호출한다. 오케스트레이터는 재고 서비스에 수량 확보를 요청하고, 성공하면 결제 어댑터에 결제 승인을 요청한다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L12 6L0 12Z" fill="#1f2937"/>
+    </marker>
+  </defs>
+  <rect width="900" height="860" fill="#fff"/>
+  <g fill="none" stroke="#1f2937" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M450 112V173"/>
+    <path d="M450 291V415"/>
+    <path d="M236 539V748"/>
+    <path d="M664 539V748"/>
+  </g>
+  <g fill="#fff" stroke="#1f2937" stroke-width="3">
+    <rect x="226" y="35" width="448" height="77" rx="6"/>
+    <rect x="226" y="173" width="448" height="118" rx="6"/>
+    <rect x="170" y="415" width="560" height="124" rx="6"/>
+    <rect x="40" y="748" width="392" height="80" rx="6"/>
+    <rect x="468" y="748" width="392" height="80" rx="6"/>
+  </g>
+  <g font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" fill="#1f2937">
+    <g font-size="38" font-weight="600" text-anchor="middle">
+      <text x="450" y="87">주문 확정 요청</text>
+      <text x="450" y="222">디스패처</text>
+      <text x="450" y="466">주문 오케스트레이터</text>
+      <text x="236" y="802">재고 서비스</text>
+      <text x="664" y="802">결제 어댑터</text>
+    </g>
+    <g font-size="34" fill="#374151">
+      <text x="450" y="266" text-anchor="middle">호출 대상 선택</text>
+      <text x="478" y="363">확정 요청 전달</text>
+      <text x="450" y="511" text-anchor="middle">단계 순서와 결과 관리</text>
+      <text x="262" y="628">① 수량 확보</text>
+      <text x="638" y="628" text-anchor="end">② 결제 승인</text>
+      <text x="638" y="672" text-anchor="end">확보 성공 후</text>
+    </g>
+  </g>
+</svg>

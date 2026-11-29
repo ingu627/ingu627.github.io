@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" width="920" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">같은 예약 요청, 교체 전후의 인스턴스</title>
+  <desc id="desc">기존 인스턴스가 예약을 기록한 뒤 응답하지 못한다. 새 인스턴스는 같은 키로 다시 받은 요청의 결과를 공용 업무 저장소에서 찾는다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 12 6 0 12Z" fill="#374151"/>
+    </marker>
+  </defs>
+  <path d="M0 0H920V600H0Z" fill="#fff"/>
+  <g fill="#fff" stroke="#374151" stroke-width="2.6">
+    <rect x="310" y="28" width="300" height="92" rx="6"/>
+    <rect x="80" y="250" width="320" height="84" rx="6"/>
+    <rect x="520" y="250" width="320" height="84" rx="6"/>
+    <rect x="120" y="460" width="680" height="108" rx="6"/>
+  </g>
+  <g fill="none" stroke="#374151" stroke-width="2.6">
+    <path d="M460 120V184"/>
+    <path d="M460 184H240V250" marker-end="url(#arrow)"/>
+    <path d="M460 184H680V250" marker-end="url(#arrow)"/>
+    <path d="M240 334V460" marker-end="url(#arrow)"/>
+    <path d="M680 334V460" marker-end="url(#arrow)"/>
+  </g>
+  <g text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" fill="#1f2937">
+    <g font-size="36" font-weight="600">
+      <text x="460" y="67">클라이언트</text>
+      <text x="240" y="305">기존 인스턴스</text>
+      <text x="680" y="305">새 인스턴스</text>
+      <text x="460" y="503">공용 업무 저장소</text>
+    </g>
+    <g font-size="32" fill="#4b5563">
+      <text x="460" y="104">요청 키 7A</text>
+      <text x="241" y="168">1. 최초 요청</text>
+      <text x="680" y="168">2. 교체 후 재시도</text>
+      <text x="460" y="545">예약 내역 · 요청 키</text>
+      <g text-anchor="start">
+        <text x="259" y="408">예약 기록</text>
+        <text x="699" y="408">결과 조회</text>
+      </g>
+    </g>
+  </g>
+</svg>

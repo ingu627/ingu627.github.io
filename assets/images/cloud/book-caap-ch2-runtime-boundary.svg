@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">재고 예약 요청이 건너는 실행 경계</title>
+  <desc id="description">위쪽에서 주문 모듈과 재고 모듈은 같은 프로세스 안에서 함수로 연결된다. 아래쪽에서는 각각의 프로세스에 있는 주문 서비스와 재고 서비스가 네트워크로 연결된다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="12" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 12 6 0 12Z" fill="#1f2937"/>
+    </marker>
+  </defs>
+  <path d="M0 0h900v560H0z" fill="#fff"/>
+  <g fill="none" stroke="#4b5563" stroke-width="2.2">
+    <rect x="36" y="94" width="828" height="161" rx="6"/>
+    <rect x="36" y="353" width="274" height="170" rx="6"/>
+    <rect x="590" y="353" width="274" height="170" rx="6"/>
+  </g>
+  <g fill="#fff" stroke="#1f2937" stroke-width="2.2">
+    <rect x="64" y="162" width="218" height="69" rx="6"/>
+    <rect x="618" y="162" width="218" height="69" rx="6"/>
+    <rect x="64" y="430" width="218" height="69" rx="6"/>
+    <rect x="618" y="430" width="218" height="69" rx="6"/>
+  </g>
+  <g fill="none" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M282 197H618"/>
+    <path d="M282 465H618"/>
+  </g>
+  <g font-family="Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" fill="#1f2937">
+    <g font-size="38" font-weight="700">
+      <text x="36" y="62">한 프로세스 안</text>
+      <text x="36" y="321">두 프로세스 사이</text>
+    </g>
+    <g text-anchor="middle" font-size="34" font-weight="600">
+      <text x="173" y="208">주문 모듈</text>
+      <text x="727" y="208">재고 모듈</text>
+      <text x="173" y="476">주문 서비스</text>
+      <text x="727" y="476">재고 서비스</text>
+    </g>
+    <g fill="#4b5563" font-size="32" font-weight="600">
+      <text x="63" y="137">공유 프로세스</text>
+      <g text-anchor="middle">
+        <text x="173" y="402">프로세스 A</text>
+        <text x="727" y="402">프로세스 B</text>
+        <text x="450" y="172">함수 호출</text>
+        <text x="450" y="440">네트워크 요청</text>
+      </g>
+    </g>
+  </g>
+</svg>
