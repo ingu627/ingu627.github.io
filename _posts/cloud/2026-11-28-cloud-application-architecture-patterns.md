@@ -9,7 +9,6 @@ toc_sticky: true
 sidebar_main: true
 date: 2026-11-28
 last_modified_at: 2026-11-29
-published: false
 ---
 
 ## 이 글을 30초에 파악하기
