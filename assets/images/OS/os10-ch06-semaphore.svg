@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2937"/></marker></defs>
+<g fill="white" stroke="#1f2937" stroke-width="2"><rect x="80" y="105" width="260" height="100" rx="6"/><rect x="560" y="105" width="260" height="100" rx="6"/><rect x="80" y="395" width="260" height="100" rx="6"/><rect x="560" y="395" width="260" height="100" rx="6"/></g>
+<g font-family="sans-serif" font-size="30" text-anchor="middle" fill="#1f2937"><text x="210" y="165">wait 호출</text><text x="690" y="148">허가 획득</text><text x="690" y="185">자원 사용</text><text x="210" y="438">대기 큐</text><text x="210" y="475">실행 중단</text><text x="690" y="438">준비 상태</text><text x="690" y="475">CPU 대기</text></g>
+<g stroke="#1f2937" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M340 155 H550"/><path d="M210 205 V385"/><path d="M690 205 V320 H390 V445 H350"/><path d="M340 470 H550"/></g>
+<g font-family="sans-serif" font-size="25" fill="#374151"><text x="400" y="138">허가 있음</text><text x="235" y="300">허가 없음</text><text x="430" y="270">사용 후 signal</text><text x="430" y="302">대기자가 있으면 깨움</text><text x="373" y="520">준비 큐로 이동</text><text x="220" y="570">깨어난 스레드는 CPU 배정 뒤 실행한다.</text></g>
+</svg>

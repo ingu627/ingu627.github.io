@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="55" y="200" width="220" height="150" rx="6"/>
+<rect x="340" y="200" width="220" height="150" rx="6"/>
+<rect x="625" y="200" width="220" height="150" rx="6"/>
+<path d="M275 275 H330 M560 275 H615"/>
+<path d="M319 267 L330 275 L319 283 M604 267 L615 275 L604 283"/>
+</g>
+<g font-family="sans-serif" fill="#1f2937" text-anchor="middle" font-size="32">
+<text x="165" y="258">프로세스</text><text x="165" y="308">영역 D</text>
+<text x="450" y="258">권한 검사</text><text x="450" y="308">D · 파일 · 읽기</text>
+<text x="735" y="258">파일</text><text x="735" y="308">읽기 허용</text>
+<text x="450" y="432" font-size="29">권한이 없으면 요청을 거부한다</text>
+</g>
+</svg>

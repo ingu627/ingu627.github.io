@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<defs><marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#1f2937" stroke-width="1.6"/></marker></defs>
+<rect width="900" height="600" fill="white"/>
+<g fill="white" stroke="#1f2937" stroke-width="2"><circle cx="230" cy="170" r="70"/><circle cx="670" cy="430" r="70"/><rect x="605" y="105" width="130" height="130" rx="6"/><rect x="165" y="365" width="130" height="130" rx="6"/></g>
+<g fill="#1f2937" font-family="sans-serif" font-size="32" text-anchor="middle"><text x="230" y="181">스레드 A</text><text x="670" y="441">스레드 B</text><text x="670" y="181">락 Y</text><text x="230" y="441">락 X</text></g>
+<g fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"><path d="M302 170 H595"/><path d="M670 245 V350"/><path d="M598 430 H305"/><path d="M230 355 V250"/></g>
+<g fill="#4b5563" font-family="sans-serif" font-size="28" text-anchor="middle"><text x="450" y="150">요청</text><text x="727" y="305">할당</text><text x="450" y="410">요청</text><text x="176" y="310">할당</text></g>
+</svg>

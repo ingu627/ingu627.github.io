@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="250" y="30" width="400" height="90" rx="6"/><rect x="250" y="190" width="400" height="90" rx="6"/><rect x="250" y="350" width="400" height="90" rx="6"/><rect x="250" y="510" width="400" height="60" rx="6"/>
+<path d="M450 120v57 M440 165l10 12 10-12 M450 280v57 M440 325l10 12 10-12 M450 440v57 M440 485l10 12 10-12"/>
+</g>
+<g fill="#1f2937" font-family="sans-serif" font-size="32" text-anchor="middle"><text x="450" y="85">응용 프로그램</text><text x="450" y="245">커널 I/O 계층</text><text x="450" y="405">장치 드라이버</text><text x="450" y="552">컨트롤러·장치</text></g>
+<g fill="#4b5563" font-family="sans-serif" font-size="26"><text x="485" y="160">시스템 호출</text><text x="485" y="320">장치 요청</text><text x="485" y="480">명령과 데이터</text></g>
+</svg>

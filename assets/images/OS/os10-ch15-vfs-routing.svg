@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="white" stroke="#1f2937" stroke-width="2">
+<rect x="270" y="35" width="360" height="90" rx="6"/>
+<rect x="270" y="220" width="360" height="90" rx="6"/>
+<rect x="60" y="440" width="310" height="100" rx="6"/>
+<rect x="530" y="440" width="310" height="100" rx="6"/>
+</g>
+<g font-family="sans-serif" font-size="32" fill="#1f2937" text-anchor="middle">
+<text x="450" y="90">파일 시스템 호출</text>
+<text x="450" y="275">VFS 공통 인터페이스</text>
+<text x="215" y="500">로컬 파일 시스템</text>
+<text x="685" y="500">원격 파일 시스템</text>
+</g>
+<g fill="none" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M450 125 V210"/>
+<path d="M410 310 V365 H215 V430"/>
+<path d="M490 310 V365 H685 V430"/>
+</g>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2937"/></marker></defs>
+</svg>

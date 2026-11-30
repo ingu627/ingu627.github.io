@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="3">
+<rect x="70" y="65" width="760" height="470" rx="6"/>
+<rect x="130" y="150" width="640" height="320" rx="6"/>
+<rect x="190" y="235" width="520" height="170" rx="6"/>
+</g>
+<g fill="#1f2937" font-family="sans-serif" font-size="32">
+<text x="95" y="118">네트워크 경계</text>
+<text x="155" y="203">운영체제 경계</text>
+<text x="215" y="288">애플리케이션 권한</text>
+<text x="215" y="355">인증 · 접근 통제 · 감사</text>
+</g>
+</svg>

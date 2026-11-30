@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="900" height="520" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="50" y="190" width="210" height="100" rx="6"/><rect x="345" y="190" width="210" height="100" rx="6"/><rect x="640" y="190" width="210" height="100" rx="6"/>
+<path d="M260 240h70m-12-8 12 8-12 8M555 240h70m-12-8 12 8-12 8"/>
+</g>
+<g fill="#1f2937" font-family="sans-serif" font-size="30" text-anchor="middle"><text x="155" y="250">부모 프로세스</text><text x="450" y="250">자식 프로세스</text><text x="745" y="250">새 프로그램</text><text x="295" y="210" font-size="25">fork</text><text x="595" y="210" font-size="25">exec</text></g>
+<text x="450" y="360" text-anchor="middle" font-family="sans-serif" font-size="27" fill="#4b5563">자식은 필요하면 실행 전 환경을 바꾼다</text>
+</svg>

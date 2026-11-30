@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2937"/></marker></defs>
+<g fill="none" stroke="#1f2937" stroke-width="2"><rect x="65" y="100" width="300" height="115" rx="6"/><rect x="535" y="100" width="300" height="115" rx="6"/><rect x="300" y="365" width="300" height="115" rx="6"/><path d="M365 157 H535" marker-end="url(#arrow)"/><path d="M680 215 V285 H450 V365" marker-end="url(#arrow)"/></g>
+<g font-family="sans-serif" font-size="30" fill="#1f2937" text-anchor="middle"><text x="215" y="150">프로세스</text><text x="215" y="190">가상 주소</text><text x="685" y="150">매핑된 페이지</text><text x="685" y="190">메모리 접근</text><text x="450" y="415">파일 데이터</text><text x="450" y="455">저장 장치</text><text x="450" y="145" font-size="25">접근</text><text x="614" y="270" font-size="25">읽기 / 반영</text></g>
+</svg>

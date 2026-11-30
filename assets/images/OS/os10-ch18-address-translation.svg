@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="145" y="55" width="610" height="105" rx="6"/>
+<rect x="145" y="250" width="610" height="105" rx="6"/>
+<rect x="145" y="445" width="610" height="105" rx="6"/>
+<path d="M450 160v75 M438 222l12 13 12-13 M450 355v75 M438 417l12 13 12-13"/>
+</g>
+<g text-anchor="middle" font-family="sans-serif" font-size="32" fill="#1f2937">
+<text x="450" y="120">게스트 가상 주소</text>
+<text x="450" y="315">게스트 물리 주소</text>
+<text x="450" y="510">호스트 물리 주소</text>
+</g>
+<g font-family="sans-serif" font-size="27" fill="#4b5563"><text x="480" y="210">게스트 페이지 테이블</text><text x="480" y="405">하이퍼바이저의 매핑</text></g>
+</svg>

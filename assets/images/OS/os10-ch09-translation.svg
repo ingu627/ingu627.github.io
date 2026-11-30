@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2"><rect x="55" y="80" width="230" height="110" rx="6"/><rect x="335" y="80" width="230" height="110" rx="6"/><rect x="615" y="80" width="230" height="110" rx="6"/><path d="M285 135 H325 M315 127 L325 135 L315 143 M565 135 H605 M595 127 L605 135 L595 143"/><path d="M450 190 V275 M442 265 L450 275 L458 265"/><rect x="300" y="285" width="300" height="125" rx="6"/></g>
+<g fill="#1f2937" text-anchor="middle" font-family="sans-serif" font-size="30"><text x="170" y="125">논리 주소</text><text x="170" y="165">페이지 2 + 9</text><text x="450" y="125">페이지 테이블</text><text x="450" y="165">2 → 7</text><text x="730" y="125">물리 주소</text><text x="730" y="165">프레임 7 + 9</text><text x="450" y="335">권한·유효성 검사</text><text x="450" y="380">실패하면 예외</text></g>
+<text x="450" y="495" fill="#4b5563" text-anchor="middle" font-family="sans-serif" font-size="30">오프셋 9는 변하지 않는다</text>
+</svg>

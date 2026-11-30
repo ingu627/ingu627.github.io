@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460">
+<rect width="900" height="460" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="45" y="160" width="205" height="130" rx="6"/><rect x="348" y="160" width="205" height="130" rx="6"/><rect x="650" y="160" width="205" height="130" rx="6"/>
+<path d="M250 225 H338 M553 225 H640"/><path d="M326 217 L338 225 L326 233 M628 217 L640 225 L628 233"/>
+</g>
+<g fill="#1f2937" font-family="sans-serif" text-anchor="middle" font-size="32">
+<text x="147" y="215">요청 접수</text><text x="147" y="258" font-size="28">작업 제출</text>
+<text x="450" y="215">작업 큐</text><text x="450" y="258" font-size="28">빈 자리 대기</text>
+<text x="752" y="215">작업 스레드</text><text x="752" y="258" font-size="28">처리 후 재사용</text>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+<rect width="900" height="540" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2937"/></marker></defs>
+<g fill="white" stroke="#1f2937" stroke-width="2">
+<rect x="60" y="105" width="200" height="90" rx="6"/><rect x="640" y="105" width="200" height="90" rx="6"/><rect x="350" y="365" width="200" height="90" rx="6"/>
+</g>
+<g fill="#1f2937" font-family="sans-serif" font-size="32" text-anchor="middle"><text x="160" y="161">준비</text><text x="740" y="161">실행</text><text x="450" y="421">대기</text></g>
+<g fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"><path d="M260 130 H630"/><path d="M640 178 H270"/><path d="M740 195 V410 H560"/><path d="M350 410 H160 V205"/></g>
+<g fill="#4b5563" font-family="sans-serif" font-size="27" text-anchor="middle"><text x="450" y="115">CPU 배정</text><text x="450" y="215">할당 종료</text><text x="650" y="320">입출력 요청</text><text x="250" y="320">입출력 완료</text></g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937"/></marker></defs>
+<g fill="white" stroke="#1f2937" stroke-width="2"><rect x="45" y="210" width="190" height="110" rx="6"/><rect x="355" y="210" width="190" height="110" rx="6"/><rect x="665" y="210" width="190" height="110" rx="6"/></g>
+<g font-family="sans-serif" font-size="32" fill="#1f2937" text-anchor="middle"><text x="140" y="277">생산자</text><text x="450" y="277">유한 버퍼</text><text x="760" y="277">소비자</text><text x="450" y="110">빈 칸과 채운 칸의 교환</text></g>
+<g stroke="#1f2937" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M 240 250 H 348"/><path d="M 552 250 H 658"/><path d="M 660 300 H 552"/><path d="M 350 300 H 242"/></g>
+<g font-family="sans-serif" font-size="25" fill="#374151" text-anchor="middle"><text x="295" y="232">항목</text><text x="605" y="232">항목</text><text x="605" y="350">빈 칸</text><text x="295" y="350">빈 칸</text><text x="450" y="455">버퍼 변경은 별도의 mutex로 보호</text></g>
+</svg>

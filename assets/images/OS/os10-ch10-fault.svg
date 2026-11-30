@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2"><rect x="260" y="35" width="380" height="85" rx="6"/><rect x="260" y="190" width="380" height="85" rx="6"/><rect x="260" y="345" width="380" height="85" rx="6"/><rect x="260" y="500" width="380" height="70" rx="6"/><path d="M450 120v60 M450 275v60 M450 430v60"/><path d="M442 170l8 10 8-10 M442 325l8 10 8-10 M442 480l8 10 8-10"/></g>
+<g fill="#1f2937" font-family="sans-serif" font-size="30" text-anchor="middle"><text x="450" y="88">페이지 접근과 폴트</text><text x="450" y="243">접근 권한·주소 확인</text><text x="450" y="398">프레임 확보와 페이지 적재</text><text x="450" y="545">매핑 갱신 후 명령 재시작</text></g>
+<g fill="#4b5563" font-family="sans-serif" font-size="24"><text x="475" y="320">유효하고 부재</text><text x="475" y="475">적재 완료</text><text x="110" y="226" text-anchor="middle">잘못된 접근은</text><text x="110" y="259" text-anchor="middle">오류로 처리</text></g>
+<path d="M260 232H190 M200 224l-10 8 10 8" fill="none" stroke="#1f2937" stroke-width="2"/>
+</svg>

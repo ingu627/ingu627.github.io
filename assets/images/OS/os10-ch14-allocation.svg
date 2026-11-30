@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<g fill="#1f2937" font-family="sans-serif" font-size="31">
+<text x="42" y="72">연속 할당</text><text x="42" y="245">연결 할당</text><text x="42" y="418">인덱스 할당</text>
+<text x="270" y="72">10</text><text x="410" y="72">11</text><text x="550" y="72">12</text>
+<text x="270" y="245">10</text><text x="410" y="245">36</text><text x="550" y="245">21</text>
+<text x="230" y="418">인덱스</text><text x="500" y="398">10</text><text x="500" y="460">36</text><text x="500" y="522">21</text>
+</g>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="245" y="28" width="90" height="65"/><rect x="385" y="28" width="90" height="65"/><rect x="525" y="28" width="90" height="65"/>
+<rect x="245" y="201" width="90" height="65"/><rect x="385" y="201" width="90" height="65"/><rect x="525" y="201" width="90" height="65"/>
+<rect x="215" y="370" width="150" height="70"/><rect x="475" y="353" width="90" height="60"/><rect x="475" y="415" width="90" height="60"/><rect x="475" y="477" width="90" height="60"/>
+<path d="M335 233 H375 M475 233 H515 M365 405 L465 383 M365 405 L465 445 M365 405 L465 507"/>
+<path d="M365 225 l10 8 -10 8 M505 225 l10 8 -10 8 M455 377 l10 6 -9 9 M455 437 l10 8 -12 5 M455 495 l10 12 -14 0"/>
+</g>
+<text x="42" y="565" fill="#4b5563" font-family="sans-serif" font-size="28">숫자는 가상의 저장 장치 블록 번호</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+<rect width="900" height="600" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937"/></marker></defs>
+<g font-family="sans-serif" fill="#1f2937" text-anchor="middle" font-size="30">
+<rect x="70" y="100" width="280" height="110" rx="6" fill="white" stroke="#1f2937" stroke-width="2"/><text x="210" y="147">응용 프로그램</text><text x="210" y="185" font-size="25">원격 파일 열기</text>
+<rect x="550" y="100" width="280" height="110" rx="6" fill="white" stroke="#1f2937" stroke-width="2"/><text x="690" y="147">I/O 관리자</text><text x="690" y="185" font-size="25">MUP 경로 선택</text>
+<rect x="550" y="390" width="280" height="110" rx="6" fill="white" stroke="#1f2937" stroke-width="2"/><text x="690" y="437">리디렉터</text><text x="690" y="475" font-size="25">SMB 요청 전송</text>
+<rect x="70" y="390" width="280" height="110" rx="6" fill="white" stroke="#1f2937" stroke-width="2"/><text x="210" y="437">원격 서버</text><text x="210" y="475" font-size="25">파일 시스템 처리</text>
+<path d="M 350 155 H 540 M 690 210 V 380 M 550 445 H 360" fill="none" stroke="#1f2937" stroke-width="2.5" marker-end="url(#a)"/>
+</g></svg>
