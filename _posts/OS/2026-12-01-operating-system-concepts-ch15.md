@@ -155,7 +155,7 @@ VFS는 다양한 구현을 공통 호출 아래에 배치한다. 그러나 공�
 ## References
 
 [^1]: Abraham Silberschatz, Peter B. Galvin, Greg Gagne, *Operating System Concepts*, 10th ed., Wiley, 2018, 15장, 인쇄 597–616쪽. [저자 공식 사이트](https://www.os-book.com/OS10/).
-[^2]: 반효경, [운영체제, 이화여자대학교 KOCW](http://www.kocw.or.kr/home/cview.do?mty=p&kemId=1046323). 기존 강의 노트의 마운트·VFS·NFS 설명을 참고했다.
+[^2]: 반효경, [운영체제, 이화여자대학교 KOCW](http://www.kocw.or.kr/home/cview.do?mty=p&kemId=1046323). 기존 강의 노트의 마운트·VFS·NFS 설명을 참고했다. 기존 노트는 주니온의 [운영체제 공룡책 강의](https://www.inflearn.com/course/%EC%9A%B4%EC%98%81%EC%B2%B4%EC%A0%9C-%EA%B3%B5%EB%A3%A1%EC%B1%85-%EC%A0%84%EA%B3%B5%EA%B0%95%EC%9D%98)도 보충 자료로 명시한다.
 [^3]: Silberschatz 외, 15.1절, 인쇄 597–598쪽.
 [^4]: Silberschatz 외, 15.2절, 인쇄 598–600쪽.
 [^5]: Silberschatz 외, 15.3절, 인쇄 601–602쪽.
