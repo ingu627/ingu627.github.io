@@ -7,7 +7,7 @@ tags: [os, linux, 운영체제, 프로세스, 메모리, 파일시스템]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-09-18
 last_modified_at: 2026-12-01
 ---
 

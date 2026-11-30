@@ -7,7 +7,7 @@ tags: [os, virtual-machine, hypervisor, virtualization, 운영체제]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-09-16
 last_modified_at: 2026-12-01
 ---
 

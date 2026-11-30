@@ -7,7 +7,7 @@ tags: [운영체제, 입출력, io, interrupt, dma, 정리]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-09-13
 last_modified_at: 2026-12-01
 ---
 

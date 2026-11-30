@@ -7,7 +7,7 @@ tags: [os, protection, access-control, 운영체제, 보안]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-09-15
 last_modified_at: 2026-12-01
 ---
 
