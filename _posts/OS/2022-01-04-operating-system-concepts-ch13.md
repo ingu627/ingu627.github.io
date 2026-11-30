@@ -7,7 +7,7 @@ tags: [os, file system, directory, access control, mmap, 운영체제]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-01-04
 last_modified_at: 2026-12-01
 ---
 
@@ -84,6 +84,10 @@ last_modified_at: 2026-12-01
 **단일 단계 디렉터리(single-level directory)**는 모든 파일을 한 곳에 두므로 단순하지만, 사용자와 파일 수가 늘면 이름 충돌이 생긴다. **2단계 디렉터리(two-level directory)**는 사용자마다 별도 디렉터리를 두어 서로 같은 파일명을 쓸 수 있게 한다. 다만 사용자별 영역 안에서 더 세밀하게 분류하거나 공유하기는 제한적이다.
 
 **트리 구조 디렉터리(tree-structured directory)**는 루트 아래에 하위 디렉터리를 반복해서 만든다. 절대 경로는 루트에서 시작하고 상대 경로는 현재 작업 디렉터리를 기준으로 해석한다. 예를 들어 현재 위치가 `/team`일 때 `notes/a.txt`와 `/team/notes/a.txt`는 같은 대상에 이를 수 있다. 디렉터리 트리에서 경로를 찾는 것과 해당 경로에 접근할 권한이 있는지는 별개의 문제다.[^directories]
+
+![루트에서 여러 하위 디렉터리와 파일로 경로가 분기하는 디렉터리 트리]({{ "/assets/images/OS/os10-fig-13-9.webp" | relative_url }}){: width="901" height="696" loading="lazy" decoding="async" }
+
+*그림 13.9. 트리 구조의 디렉터리. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 545 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-13-9.webp" | relative_url }})
 
 ### 공유 링크와 순회
 

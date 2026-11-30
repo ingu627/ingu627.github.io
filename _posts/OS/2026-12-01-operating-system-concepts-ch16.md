@@ -91,6 +91,10 @@ last_modified_at: 2026-12-01
 
 **공개키 암호화(public-key encryption)**는 공개키와 이에 대응하는 비밀키를 사용한다. 수신자의 공개키로 암호화한 메시지는 대응하는 비밀키로 복호화한다. 공개키 자체는 배포해도 되지만, 그 키가 정말 의도한 수신자의 것인지는 별도로 확인해야 한다. 공격자가 자기 공개키를 수신자의 키인 것처럼 바꾸면 암호화만으로 중간자 공격을 막지 못한다.
 
+![수신자의 공개키로 메시지를 암호화하고 대응하는 개인키로 복호화하는 예]({{ "/assets/images/OS/os10-fig-16-8.webp" | relative_url }}){: width="481" height="970" loading="lazy" decoding="async" }
+
+*그림 16.8. RSA 공개키 암호화와 복호화. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 642 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-16-8.webp" | relative_url }})
+
 실제 프로토콜은 대칭키와 공개키 방식을 함께 활용한다. 공개키 기반 기술로 상대를 인증하거나 세션에 사용할 키를 합의하고, 이후 통신 데이터는 대칭키로 보호한다. 구체적인 교환 방식과 보장은 프로토콜 버전과 설정에 따라 달라진다.
 
 ### 해시, 메시지 인증, 서명

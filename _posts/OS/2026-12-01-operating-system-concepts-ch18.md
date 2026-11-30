@@ -38,6 +38,10 @@ last_modified_at: 2026-12-01
 
 가상 머신 관리자(Virtual Machine Manager, VMM), 즉 하이퍼바이저는 물리 컴퓨터인 호스트(Host) 위에 CPU, 메모리와 장치의 가상 인터페이스를 제공한다. 각 게스트는 자신의 커널과 응용 프로그램을 실행한다. 게스트가 독점하는 것처럼 보이는 자원과 실제로 공유하는 물리 자원은 다르다.[^overview]
 
+![단일 커널이 하드웨어를 쓰는 구조와 여러 게스트 커널이 가상 머신 계층을 통해 하드웨어를 공유하는 구조]({{ "/assets/images/OS/os10-fig-18-1.webp" | relative_url }}){: width="914" height="623" loading="lazy" decoding="async" }
+
+*그림 18.1. 가상화하지 않은 시스템과 가상 머신의 비교. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 702 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-1.webp" | relative_url }})
+
 예를 들어 개발팀이 같은 호스트에 테스트 VM 두 개를 둔다고 하자. 하나에서 커널을 다시 시작해도 다른 게스트가 그 커널을 함께 재시작하는 것은 아니다. 다만 두 VM이 같은 호스트나 스토리지를 사용하므로 물리 장애까지 독립되는 것은 아니다.
 
 ### 18.2 메인프레임에서 x86으로

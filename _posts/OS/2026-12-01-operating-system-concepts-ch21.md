@@ -68,6 +68,10 @@ Windows의 접근 제어 목록(access-control list, ACL)은 객체에 접근할
 
 가상 편집기가 파일을 열 때 응용 프로그램은 디스크를 직접 제어하지 않는다. 사용자 모드의 API 호출은 운영체제에 서비스를 요청하고, 커널 모드의 관리자가 객체와 장치를 조정한다. 이 경계는 응용 프로그램 오류가 곧바로 전체 시스템의 메모리를 바꾸지 못하도록 설계된 출발점이다.[^5]
 
+![사용자 모드와 커널 모드 경계에 놓인 Windows 서브시스템, 실행부, 커널, HAL의 구성]({{ "/assets/images/OS/os10-fig-21-1.webp" | relative_url }}){: width="1035" height="738" loading="lazy" decoding="async" }
+
+*그림 21.1. Windows의 시스템 블록도. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 834 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-21-1.webp" | relative_url }})
+
 ### 가상화, 보안 커널, HAL
 
 책의 가상 보안 모드(virtual secure mode)는 일반 환경과 별도의 보안 환경을 하이퍼바이저로 격리한다. 각 환경 내부의 사용자·커널 모드 구분과 가상 신뢰 수준(virtual trust level)의 구분은 서로 다른 경계다. 보안 커널은 민감한 코드와 비밀을 보호하는 역할을 하지만, 일반 환경의 자원 관리에 의존하므로 서비스 거부까지 없애지는 못한다.

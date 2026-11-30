@@ -81,6 +81,10 @@ CPU는 컨트롤러의 레지스터에 명령과 데이터를 쓰고 상태를 �
 - **논블로킹 I/O(nonblocking I/O)**: 지금 진행할 수 없는 호출이 기다리지 않고 그 사실을 반환할 수 있다. 호출자는 준비 상태를 다시 확인하거나 다른 작업을 해야 한다.
 - **비동기 I/O(asynchronous I/O)**: 요청을 시작한 뒤 완료 전에 호출자에게 제어를 돌리고, 나중에 완료를 통지하거나 결과를 수집할 수 있게 한다.
 
+![동기 I/O는 장치 작업이 끝난 뒤 사용자 코드로 돌아오고 비동기 I/O는 완료 전에 사용자 코드가 다시 실행되는 비교]({{ "/assets/images/OS/os10-fig-12-9.webp" | relative_url }}){: width="974" height="540" loading="lazy" decoding="async" }
+
+*그림 12.9. 동기 I/O와 비동기 I/O. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 507 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-12-9.webp" | relative_url }})
+
 논블로킹 반환 자체가 백그라운드 작업의 완료 통지를 뜻하지는 않는다. 반대로 비동기 인터페이스의 세부 완료 방식과 버퍼 수명은 API 계약을 확인해야 한다. 어떤 방식이든 부분 전송과 오류를 처리해야 한다.[^async]
 
 ### 12.3.5 벡터 I/O

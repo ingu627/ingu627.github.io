@@ -56,6 +56,10 @@ last_modified_at: 2026-12-01
 
 **보호 링(protection rings)**은 특권 수준을 계층으로 표현하는 모델이다. 교재는 당시 Intel의 사용자 모드와 커널 모드를 각각 링 3과 링 0으로 설명한다. ARM의 예외 수준과 신뢰 실행 환경은 같은 문제를 다른 구조로 푼 사례다. 높은 특권으로 진입하는 통로가 있다는 사실만으로 안전한 것은 아니다. 진입 후 인자 검증과 커널 구현이 잘못되면 경계가 무너질 수 있다.[^3]
 
+![가장 안쪽 링이 가장 높은 권한을 가지며 바깥 링으로 갈수록 접근 권한이 제한되는 구조]({{ "/assets/images/OS/os10-fig-17-1.webp" | relative_url }}){: width="715" height="498" loading="lazy" decoding="async" }
+
+*그림 17.1. 권한 수준을 나누는 보호 링. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 670 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-17-1.webp" | relative_url }})
+
 ## 17.4 보호 영역: 필요한 권한의 묶음
 
 문서 변환 작업에는 원본 읽기와 결과 쓰기가 필요하지만, 사용자 전체 파일에 대한 쓰기 권한은 필요하지 않다. 한 프로세스가 할 수 있는 작업을 이처럼 묶으면 권한 경계를 구체화할 수 있다.

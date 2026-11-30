@@ -7,7 +7,7 @@ tags: [OS, 운영체제, 파일시스템, mount, VFS, NFS, 정리]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-01
+date: 2022-01-04
 last_modified_at: 2026-12-01
 ---
 
@@ -49,6 +49,10 @@ last_modified_at: 2026-12-01
 ### 마운트와 부팅
 
 **마운트 지점(mount point)**은 다른 파일 시스템을 기존 디렉터리 구조에 연결하는 위치다. 가상의 볼륨에 `mina/report.txt`가 있고 이를 `/team`에 마운트하면 사용자는 `/team/mina/report.txt`로 접근한다. 같은 내용을 다른 지점에 연결하면 경로 접두어가 달라진다. 이것은 파일을 복사하는 작업이 아니라 경로 탐색의 연결을 만드는 작업이다.[^4]
+
+![/users를 선택하면 다른 볼륨의 루트와 하위 파일을 같은 디렉터리 트리에서 탐색하는 구조]({{ "/assets/images/OS/os10-fig-15-4.webp" | relative_url }}){: width="398" height="435" loading="lazy" decoding="async" }
+
+*그림 15.4. 볼륨이 /users에 마운트된 모습. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 600 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-15-4.webp" | relative_url }})
 
 운영체제는 장치와 마운트 지점을 받아 파일 시스템 형식을 확인하고, 사용할 수 있으면 메모리의 마운트 정보에 연결을 기록한다. 탐색 중 마운트 지점을 만나면 해당 파일 시스템의 루트로 넘어간다. 일부 시스템에서는 비어 있지 않은 디렉터리 위에 마운트할 수 있는데, 그동안 기존 내용은 삭제되는 것이 아니라 새 파일 시스템에 가려진다. 마운트 해제 뒤 다시 보일 수 있다. 허용 여부와 중복 마운트 규칙은 시스템마다 다르다.
 
