@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937"/></marker></defs>
+<rect width="1200" height="620" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#1f2937" font-size="23">
+<text x="70" y="65">가상 사례: 분석 작업을 데이터가 있는 곳으로 전달</text>
+<rect x="75" y="165" width="330" height="185" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="105" y="215">분석 요청자</text><text x="105" y="258" font-size="19">작업 코드와 조건 준비</text><text x="105" y="296" font-size="19">결과를 받아 표시</text>
+<rect x="785" y="165" width="340" height="185" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="815" y="215">데이터 측 실행 환경</text><text x="815" y="258" font-size="19">권한 확인 후 코드 실행</text><text x="815" y="296" font-size="19">데이터에 가까이 접근</text>
+<path d="M 415 222 H 770" stroke="#1f2937" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="510" y="202" font-size="20">코드와 입력 조건</text>
+<path d="M 775 310 H 420" stroke="#1f2937" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="552" y="294" font-size="20">결과</text>
+<text x="75" y="445" fill="#4b5563" font-size="20">코드 전송만으로 실행 중인 스택이나 열린 연결까지 이동하는 것은 아니다.</text>
+<text x="75" y="485" fill="#4b5563" font-size="20">목적지의 실행 환경과 자원 접근 권한은 별도로 맞춰야 한다.</text>
+</g></svg>

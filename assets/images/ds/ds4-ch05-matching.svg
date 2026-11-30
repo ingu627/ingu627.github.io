@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g font-family="sans-serif" fill="#1f2937" font-size="22">
+<text x="65" y="65" font-size="27" font-weight="600">가상 사례: 온도 알림과 구독이 만나는 브로커</text>
+<rect x="75" y="150" width="265" height="105" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/><text x="105" y="195">구독자</text><text x="105" y="230">온도 30 이상</text>
+<rect x="75" y="375" width="265" height="105" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/><text x="105" y="420">게시자</text><text x="105" y="455">온도 32 발생</text>
+<rect x="520" y="240" width="260" height="130" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/><text x="550" y="290">브로커</text><text x="550" y="325">조건 일치 판정</text>
+<rect x="900" y="260" width="225" height="90" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/><text x="935" y="315">알림 전달</text>
+<text x="350" y="175" fill="#4b5563">구독 등록</text><text x="350" y="455" fill="#4b5563">이벤트 게시</text><text x="805" y="270" fill="#4b5563">일치</text>
+<text x="75" y="555" fill="#4b5563">분산 시에는 일치하는 구독과 이벤트가 적어도 한 브로커에서 만나야 한다.</text>
+</g>
+<g stroke="#4b5563" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M340 202 L510 265"/><path d="M340 427 L510 345"/><path d="M780 305 H890"/></g>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4b5563"/></marker></defs>
+</svg>

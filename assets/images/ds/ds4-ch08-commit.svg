@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#374151"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="620" fill="white"/>
+  <text x="60" y="48" fill="#1f2937" font-family="sans-serif" font-size="24">가상 주문: 두 참여자에게 같은 최종 결정을 전달한다</text>
+  <g fill="white" stroke="#374151" stroke-width="1.6">
+    <rect x="55" y="75" width="180" height="60" rx="6"/>
+    <rect x="320" y="75" width="180" height="60" rx="6"/>
+    <rect x="615" y="75" width="210" height="60" rx="6"/>
+    <rect x="925" y="75" width="210" height="60" rx="6"/>
+  </g>
+  <g fill="#1f2937" font-family="sans-serif" font-size="20" text-anchor="middle">
+    <text x="145" y="112">조정자</text>
+    <text x="410" y="112">결정 로그</text>
+    <text x="720" y="112">재고 저장소</text>
+    <text x="1030" y="112">주문 저장소</text>
+  </g>
+  <g fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 5">
+    <path d="M145 135 V510 M410 135 V510 M720 135 V510 M1030 135 V510"/>
+  </g>
+  <g fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M145 180 H715"/>
+    <path d="M145 220 H1025"/>
+    <path d="M720 270 H150"/>
+    <path d="M1030 310 H150"/>
+    <path d="M145 365 H405"/>
+    <path d="M145 425 H715"/>
+    <path d="M145 465 H1025"/>
+  </g>
+  <g fill="#374151" font-family="sans-serif" font-size="18">
+    <text x="255" y="171">1. 재고에 준비 요청</text>
+    <text x="540" y="211">1. 주문에 준비 요청</text>
+    <text x="255" y="261">2. 재고의 준비·거부 응답</text>
+    <text x="540" y="301">2. 주문의 준비·거부 응답</text>
+    <text x="190" y="356">3. 결정 기록</text>
+    <text x="255" y="416">4. 재고에 결정 전달</text>
+    <text x="540" y="456">4. 주문에 결정 전달</text>
+  </g>
+  <text x="60" y="570" fill="#4b5563" font-family="sans-serif" font-size="20">준비 후 결정을 알 수 없는 참여자는 결과를 기다릴 수 있다.</text>
+</svg>

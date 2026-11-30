@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="65" y="85" width="260" height="100" rx="6"/><rect x="470" y="85" width="260" height="100" rx="6"/><rect x="875" y="85" width="260" height="100" rx="6"/>
+<path d="M325 135H455M730 135H860"/><path d="M445 129l10 6-10 6M850 129l10 6-10 6"/>
+<rect x="65" y="390" width="260" height="100" rx="6"/><rect x="470" y="390" width="260" height="100" rx="6"/><rect x="875" y="390" width="260" height="100" rx="6"/>
+<path d="M325 425H455M730 425H860M875 465H745M470 465H340"/><path d="M445 419l10 6-10 6M850 419l10 6-10 6M755 459l-10 6 10 6M350 459l-10 6 10 6"/>
+</g>
+<g fill="#1f2937" font-family="Apple SD Gothic Neo, sans-serif" text-anchor="middle" font-size="23">
+<text x="195" y="125">서비스 이름</text><text x="195" y="155">catalog.example</text><text x="600" y="125">이름 해석</text><text x="600" y="155">주소를 찾는다</text><text x="1005" y="125">서버 주소</text><text x="1005" y="155">그 주소로 접속</text>
+<text x="195" y="430">요청자</text><text x="195" y="460">이름으로 요청</text><text x="600" y="430">NDN 라우터</text><text x="600" y="460">요청 상태와 캐시</text><text x="1005" y="430">콘텐츠 보유자</text><text x="1005" y="460">데이터 반환</text>
+</g><g font-family="Apple SD Gothic Neo, sans-serif" fill="#4b5563" font-size="19"><text x="65" y="50">주소 기반 접근 — 이름 해석 뒤 접속</text><text x="65" y="350">이름 기반 데이터 접근 — Interest와 Data가 오간다</text><text x="65" y="550">가상 예시: 두 방식은 서로 다른 네트워크 설계다.</text></g>
+</svg>

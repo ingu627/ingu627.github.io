@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+  <rect width="1200" height="620" fill="white"/>
+  <g font-family="sans-serif" fill="#1f2937">
+    <text x="60" y="55" font-size="24" font-weight="600">가상 사례: 복제본 3개의 읽기와 쓰기 정족수</text>
+    <g fill="none" stroke="#374151" stroke-width="2">
+      <rect x="75" y="225" width="280" height="80" rx="6"/>
+      <rect x="460" y="225" width="280" height="80" rx="6"/>
+      <rect x="845" y="225" width="280" height="80" rx="6"/>
+      <path d="M215 208 V165 H600 V208"/>
+      <path d="M600 322 V365 H985 V322"/>
+    </g>
+    <g font-size="22" text-anchor="middle">
+      <text x="215" y="273">복제본 A</text>
+      <text x="600" y="273">복제본 B</text>
+      <text x="985" y="273">복제본 C</text>
+      <text x="407" y="142">쓰기 집합: A, B</text>
+      <text x="792" y="408">읽기 집합: B, C</text>
+    </g>
+    <text x="60" y="535" font-size="20">교집합 B가 있지만, 최신 버전 판별과 충돌 처리는 별도로 필요하다.</text>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2937"/></marker></defs>
+<g font-family="Apple SD Gothic Neo, sans-serif" fill="#1f2937" text-anchor="middle">
+<g fill="none" stroke="#1f2937" stroke-width="1.6"><rect x="65" y="220" width="235" height="110" rx="6"/><rect x="475" y="220" width="250" height="110" rx="6"/><rect x="900" y="220" width="235" height="110" rx="6"/><path d="M305 255 H465" marker-end="url(#arrow)"/><path d="M730 255 H890" marker-end="url(#arrow)"/><path d="M465 305 H305" marker-end="url(#arrow)"/></g>
+<text x="182" y="265" font-size="22" font-weight="600">주문 접수 서비스</text><text x="182" y="298" font-size="18">주문 메시지 생성</text>
+<text x="600" y="265" font-size="22" font-weight="600">메시지 큐</text><text x="600" y="298" font-size="18">설정된 조건으로 보관</text>
+<text x="1018" y="265" font-size="22" font-weight="600">영수증 서비스</text><text x="1018" y="298" font-size="18">메시지를 읽어 처리</text>
+<text x="385" y="239" font-size="18">메시지 제출</text><text x="385" y="341" font-size="18">수락 확인</text><text x="810" y="239" font-size="18">메시지 전달</text>
+<text x="600" y="430" font-size="20">큐의 수락과 영수증 발송 완료는 서로 다른 사건이다</text>
+<text x="600" y="470" font-size="18" fill="#4b5563">처리 후 확인 전에 장애가 나면 메시지가 다시 전달될 수 있다</text>
+</g></svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#1f2937" text-anchor="middle">
+<text x="600" y="55" font-size="26" font-weight="600">가상 사례: 서로 다른 관측 지점의 탐지 결과</text>
+<g fill="white" stroke="#1f2937" stroke-width="1.6"><rect x="70" y="145" width="300" height="105" rx="6"/><rect x="70" y="360" width="300" height="105" rx="6"/><rect x="495" y="245" width="265" height="120" rx="6"/><rect x="900" y="245" width="230" height="120" rx="6"/></g>
+<g font-size="21"><text x="220" y="186">서비스 관측기</text><text x="220" y="220">실패한 로그인 기록</text><text x="220" y="401">데이터 관측기</text><text x="220" y="435">비정상 조회 기록</text><text x="627" y="289">탐지 결과 결합</text><text x="627" y="327">시간과 출처를 대조</text><text x="1015" y="289">운영자 검토</text><text x="1015" y="327">조사와 대응</text></g>
+<g fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#arrow)"><path d="M370 197 H425 V280 H485"/><path d="M370 412 H425 V330 H485"/><path d="M760 305 H890"/></g>
+<text x="600" y="555" fill="#4b5563" font-size="19">결합된 경보도 공격의 확정 증거는 아니며 누락과 오탐이 가능하다.</text></g><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f2937"/></marker></defs></svg>

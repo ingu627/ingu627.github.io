@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#1f2937" text-anchor="middle">
+<text x="600" y="55" font-size="26" font-weight="600">가상 사례: 진료 기록 읽기 요청</text>
+<g fill="white" stroke="#1f2937" stroke-width="1.6">
+<rect x="50" y="190" width="215" height="110" rx="6"/><rect x="365" y="190" width="230" height="110" rx="6"/><rect x="695" y="190" width="230" height="110" rx="6"/><rect x="965" y="190" width="185" height="110" rx="6"/>
+<rect x="365" y="400" width="560" height="100" rx="6"/>
+</g>
+<g font-size="21"><text x="157" y="230">요청자</text><text x="157" y="267">진료 기록 읽기</text><text x="480" y="230">인증</text><text x="480" y="267">신원 확인</text><text x="810" y="230">인가</text><text x="810" y="267">정책 판단</text><text x="1057" y="230">기록</text><text x="1057" y="267">허용 시 접근</text><text x="645" y="440">판단에 쓰는 조건</text><text x="645" y="475">담당 관계 · 요청 행위 · 기록 · 현재 상태</text></g>
+<g fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#arrow)"><path d="M265 245 H355"/><path d="M595 245 H685"/><path d="M925 245 H955"/><path d="M810 400 V310"/></g>
+<text x="600" y="560" fill="#4b5563" font-size="19">인증 성공만으로 모든 기록에 대한 접근이 허용되는 것은 아니다.</text>
+</g><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f2937"/></marker></defs></svg>

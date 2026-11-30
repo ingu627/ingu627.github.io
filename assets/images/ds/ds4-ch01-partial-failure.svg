@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g fill="none" stroke="#1f2937" stroke-width="2">
+<rect x="65" y="225" width="220" height="120" rx="6"/><rect x="455" y="225" width="260" height="120" rx="6"/><rect x="880" y="90" width="240" height="120" rx="6"/><rect x="880" y="370" width="240" height="120" rx="6"/>
+<path d="M285 285 H440 M430 278 L440 285 L430 292 M715 255 L865 154 M852 155 L865 154 L859 166 M715 315 L865 419 M852 418 L865 419 L859 407"/>
+<path d="M792 382 l20 20 m0 -20 l-20 20" stroke="#a12b2b" stroke-width="4"/>
+</g>
+<g font-family="sans-serif" fill="#1f2937" text-anchor="middle">
+<text x="600" y="55" font-size="26" font-weight="600">가상 주문 서비스의 부분 장애</text>
+<text x="175" y="276" font-size="24">고객 앱</text><text x="175" y="310" font-size="19" fill="#4b5563">주문 요청</text>
+<text x="585" y="276" font-size="24">주문 서비스</text><text x="585" y="310" font-size="19" fill="#4b5563">결과를 기다림</text>
+<text x="1000" y="141" font-size="24">재고 서비스</text><text x="1000" y="175" font-size="19" fill="#4b5563">응답 가능</text>
+<text x="1000" y="421" font-size="24">결제 서비스</text><text x="1000" y="455" font-size="19" fill="#4b5563">응답 지연 또는 연결 장애</text>
+<text x="600" y="546" font-size="21" fill="#4b5563">응답이 없다는 사실만으로 결제가 실행됐는지는 알 수 없다</text>
+</g></svg>

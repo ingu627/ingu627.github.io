@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#1f2937" font-size="23">
+<text x="74" y="68">가상 사례: 파일 요청 두 건을 처리하는 서버</text>
+<rect x="70" y="115" width="1060" height="370" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="95" y="155">하나의 서버 프로세스</text>
+<rect x="120" y="210" width="320" height="100" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="145" y="252">작업 스레드 A</text><text x="145" y="285" font-size="18">파일 읽기 완료를 기다림</text>
+<rect x="120" y="345" width="320" height="100" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="145" y="387">작업 스레드 B</text><text x="145" y="420" font-size="18">다른 요청을 처리</text>
+<rect x="715" y="255" width="330" height="135" rx="6" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="745" y="300">공유 캐시와 데이터</text><text x="745" y="335" font-size="18">동시 접근은 동기화 필요</text>
+<path d="M 450 260 H 700 M 450 395 H 700 V 365" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="75" y="540" fill="#4b5563" font-size="20">스레드별 실행 흐름은 분리되지만 프로세스의 주소 공간은 공유한다.</text>
+</g></svg>

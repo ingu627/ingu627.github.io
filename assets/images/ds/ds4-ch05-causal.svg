@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="620" fill="white"/>
+<g font-family="sans-serif" fill="#1f2937" font-size="22">
+<text x="60" y="65" font-size="27" font-weight="600">가상 사례: 주문 접수와 알림의 인과 순서</text>
+<text x="70" y="155">주문 서비스 A</text><text x="70" y="325">알림 서비스 B</text><text x="70" y="495">분석 서비스 C</text>
+<text x="292" y="132">주문 접수</text><text x="625" y="302">접수 확인</text><text x="900" y="302">알림 발행</text>
+<text x="625" y="472">독립 통계 기록</text><text x="295" y="555" fill="#4b5563">A의 접수 → B의 확인 → B의 알림: 인과 관계</text>
+<text x="295" y="590" fill="#4b5563">C의 기록은 이 메시지들만으로는 선후 관계를 알 수 없다.</text>
+</g>
+<g stroke="#4b5563" stroke-width="2" fill="none"><path d="M275 165H1110 M275 335H1110 M275 505H1110"/><path d="M370 165 L680 335" marker-end="url(#arrow)"/><path d="M690 335 H935" marker-end="url(#arrow)"/></g>
+<g fill="#1f2937"><circle cx="370" cy="165" r="7"/><circle cx="690" cy="335" r="7"/><circle cx="945" cy="335" r="7"/><circle cx="690" cy="505" r="7"/></g>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4b5563"/></marker></defs>
+</svg>
