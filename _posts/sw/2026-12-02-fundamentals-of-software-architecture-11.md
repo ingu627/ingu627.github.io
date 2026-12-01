@@ -145,6 +145,8 @@ last_modified_at: 2026-12-02
 
 예를 들어 포인트 결제를 추가할 때는 결제 모듈의 책임을 중심으로 변경 범위를 찾을 수 있다. 고객 입력과 주문 흐름에 영향이 있다면 그 경계의 계약도 함께 수정해야 한다. 변경 후에는 전체 배포 단위의 통합 동작을 확인해야 한다. 모듈화의 가치는 변경을 무조건 한 파일에 가두는 것이 아니라 책임과 영향을 추적하기 쉽게 만드는 데 있다.
 
+다음 글: [12장 파이프라인 아키텍처](/sw/fundamentals-of-software-architecture-12/)
+
 ## References
 
 - Mark Richards and Neal Ford, *Fundamentals of Software Architecture*, 2nd ed., O’Reilly, 2025, Chapter 11, 인쇄 165–180쪽. [O’Reilly 도서 페이지](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/)
