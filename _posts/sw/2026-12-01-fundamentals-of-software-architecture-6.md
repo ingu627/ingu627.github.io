@@ -187,6 +187,8 @@ IDE의 자동 import는 편리하지만, 참조를 하나 추가할 때마다 �
 
 적합성 함수는 팀이 지키려는 원칙을 테스트와 모니터링 같은 메커니즘으로 반복 확인한다. 순환 의존성과 계층 규칙을 일찍 발견할 수 있지만, 검사 결과의 해석과 예외 판단은 여전히 팀의 책임이다.
 
+다음 글: [7장 아키텍처 특성의 범위와 퀀텀](/sw/fundamentals-of-software-architecture-7/)
+
 ## References
 
 [^scope]: Mark Richards, Neal Ford, [*Fundamentals of Software Architecture: A Modern Engineering Approach*, 2nd Edition](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/), O’Reilly, 2025, ebook ISBN 9781098175504, 6장, 인쇄 81–93쪽.
