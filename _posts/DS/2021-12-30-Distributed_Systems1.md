@@ -72,6 +72,11 @@ redirect_from:
 
 투명성은 사용자가 분산의 모든 세부 사항을 직접 다루지 않도록 하는 설계 목표다. 이름 하나로 파일에 접근하면 실제 저장 서버가 바뀌어도 사용자 코드를 그대로 둘 수 있다. 다만 감추는 대상에 따라 의미가 다르다.[^book]
 
+![분산 자원 위에 공통 인터페이스를 제공하는 미들웨어 계층]({{ "/assets/images/ds/ds4-book-fig-01-02.webp" | relative_url }}){: width="1600" height="646" loading="lazy" decoding="async" }
+
+*그림 1.2. 분산 자원 위에 공통 인터페이스를 제공하는 미들웨어 계층. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 11. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-01-02.webp" | relative_url }})
+
+
 | 종류 | 감추려는 차이 또는 변화 |
 |---|---|
 | 접근 | 데이터 표현과 접근 방식의 차이 |
@@ -125,6 +130,13 @@ redirect_from:
 
 큰 계산을 여러 컴퓨터에 나누는 경우를 생각해 보자. **클러스터**는 대체로 비슷한 계산 노드를 빠른 네트워크로 연결하고 공동으로 운영한다. 계산을 분할해 동시에 실행하지만, 작업 사이에 많은 데이터를 주고받거나 하나의 느린 작업을 모두가 기다리면 병렬화 이점이 줄어든다.
 
+![공유 메모리 다중 처리기와 독립 메모리 다중 컴퓨터의 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-01-08-a.webp" | relative_url }}){: width="958" height="842" loading="lazy" decoding="async" }
+
+![공유 메모리 다중 처리기와 독립 메모리 다중 컴퓨터의 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-01-08-b.webp" | relative_url }}){: width="1275" height="850" loading="lazy" decoding="async" }
+
+*그림 1.8. 공유 메모리 다중 처리기와 독립 메모리 다중 컴퓨터의 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 33. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-01-08-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-01-08-b.webp" | relative_url }})
+
+
 **그리드**는 서로 다른 조직이 운영하는 이질적인 계산 자원을 연합한다. 여러 기관의 장비를 활용할 수 있지만 운영체제, 자원 정책, 인증, 작업 스케줄이 다를 수 있다. 여러 컴퓨터가 메모리를 직접 공유하지 않는다면 계산 결과 교환과 동기화가 중요하다. 공유 메모리처럼 보이게 추상화해도 원격 접근 비용이 사라지는 것은 아니다.[^book]
 
 ### 1.3.2 분산 정보 시스템
@@ -134,6 +146,16 @@ redirect_from:
 트랜잭션의 ACID는 원자성, 일관성, 격리성, 지속성을 뜻한다. 원자성은 정해진 트랜잭션 범위의 작업이 모두 반영되거나 반영되지 않는 성질이다. 일관성은 정의한 불변 조건의 보존이고, 격리성은 동시 실행의 간섭을 제어하며, 지속성은 커밋 결과의 보존을 뜻한다. 다만 실제 격리 수준과 참여 자원의 지원 범위는 구현에 따라 확인해야 한다.
 
 중첩 트랜잭션에서는 하위 작업이 성공해도 최상위 작업이 취소되면 그 결과를 되돌려야 한다. 독립 애플리케이션 간에는 메시지와 이벤트로 결합할 수도 있다. 이 경우 전송 성공과 업무 전체의 완료는 다르며, 중복 메시지나 소비자 장애를 어떻게 다룰지 별도로 정해야 한다. 트랜잭션이나 메시지 미들웨어를 사용한다는 말만으로 모든 외부 효과가 자동 취소되는 것은 아니다.
+
+![상위 트랜잭션과 중첩된 하위 트랜잭션의 계층]({{ "/assets/images/ds/ds4-book-fig-01-12.webp" | relative_url }}){: width="1183" height="950" loading="lazy" decoding="async" }
+
+*그림 1.12. 상위 트랜잭션과 중첩된 하위 트랜잭션의 계층. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 39. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-01-12.webp" | relative_url }})
+
+
+![미들웨어를 통한 서로 다른 응용 프로그램의 통합]({{ "/assets/images/ds/ds4-book-fig-01-14.webp" | relative_url }}){: width="1600" height="863" loading="lazy" decoding="async" }
+
+*그림 1.14. 미들웨어를 통한 서로 다른 응용 프로그램의 통합. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 41. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-01-14.webp" | relative_url }})
+
 
 ### 1.3.3 퍼베이시브 시스템
 

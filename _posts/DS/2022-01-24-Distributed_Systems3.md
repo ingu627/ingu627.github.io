@@ -50,6 +50,13 @@ redirect_from:
 
 사용자 수준 스레드는 라이브러리가 스케줄링을 담당할 수 있다. 이때 여러 사용자 스레드가 하나의 커널 실행 단위에 대응하는 **다대일 모델**에서는 블로킹 시스템 호출 하나가 다른 스레드까지 멈출 수 있다. 커널이 스레드를 인식하는 모델은 한 스레드가 대기할 때 다른 스레드를 스케줄할 수 있지만 커널 관리 비용이 든다. 스레드와 별도 프로세스 중 선택할 때는 공유의 편의뿐 아니라 장애 격리와 통신 비용을 함께 살핀다.
 
+![사용자 스레드와 커널 스레드를 함께 사용하는 다대다 모델]({{ "/assets/images/ds/ds4-book-fig-03-05.webp" | relative_url }}){: width="1600" height="700" loading="lazy" decoding="async" }
+
+*그림 3.5. 사용자 스레드와 커널 스레드를 함께 사용하는 다대다 모델. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 121. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-05.webp" | relative_url }})
+
+교재 그림은 사용자 스레드 여러 개를 커널 스레드 여러 개에 연결하는 다대다 모델이다. 바로 위에서 설명한 다대일 모델과 구분해야 한다.
+
+
 ### 3.1.2 분산 시스템에서의 스레드
 
 클라이언트는 응답을 기다리는 동안 다른 작업을 진행해 네트워크 지연을 일부 숨길 수 있다. 예를 들어 브라우저는 문서에서 필요한 리소스를 발견한 뒤 여러 요청을 겹쳐 처리하고, 도착한 결과를 화면 구성에 반영한다. 병렬 요청이 원격 서버의 처리 능력을 무제한으로 늘리는 것은 아니다.
@@ -67,6 +74,15 @@ redirect_from:
 ### 3.2.1 가상화의 원리
 
 가상화는 실제 시스템의 인터페이스 위에 다른 실행 환경이 기대하는 인터페이스를 제공한다. 예를 들어 기존 운영체제를 필요로 하는 프로그램을 새 물리 서버에서 실행할 때 가상 머신이 하드웨어 환경을 제공할 수 있다. 프로그램을 새 플랫폼에 모두 이식하는 대신 환경을 유지하는 선택이다.[^virtual]
+
+![프로세스 가상 머신, 네이티브 가상 머신 모니터와 호스트형 가상 머신 모니터 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-03-10-a.webp" | relative_url }}){: width="850" height="808" loading="lazy" decoding="async" }
+
+![프로세스 가상 머신, 네이티브 가상 머신 모니터와 호스트형 가상 머신 모니터 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-03-10-b.webp" | relative_url }}){: width="850" height="808" loading="lazy" decoding="async" }
+
+![프로세스 가상 머신, 네이티브 가상 머신 모니터와 호스트형 가상 머신 모니터 비교 (c)]({{ "/assets/images/ds/ds4-book-fig-03-10-c.webp" | relative_url }}){: width="850" height="1017" loading="lazy" decoding="async" }
+
+*그림 3.10. 프로세스 가상 머신, 네이티브 가상 머신 모니터와 호스트형 가상 머신 모니터 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 130. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-03-10-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-03-10-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-03-10-c.webp" | relative_url }})
+
 
 인터페이스는 CPU 명령어 수준, 운영체제의 시스템 호출 수준, 언어 런타임 수준처럼 여러 층에 존재한다. 시스템 가상 머신은 게스트 운영체제와 애플리케이션을 실행하는 환경을 제공하고, 프로세스 가상 머신은 특정 프로그램의 실행 환경을 제공한다. 가상 머신 모니터 또는 하이퍼바이저는 게스트의 자원 사용을 중재한다.
 
@@ -96,6 +112,13 @@ redirect_from:
 
 클라이언트는 사용자의 입력을 받아 원격 서비스와 연결한다. 로컬 일정 앱이 서버와 일정을 동기화하는 방식에서는 앱이 자체 로직과 저장소를 가질 수 있다. 반면 **씬 클라이언트**는 주로 원격 애플리케이션의 화면과 입력을 중계하고 처리와 상태 관리를 서버에 맡긴다.[^client]
 
+![자체 프로토콜을 쓰는 네트워크 응용과 원격 응용 접근용 일반 해법 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-03-15-a.webp" | relative_url }}){: width="1475" height="842" loading="lazy" decoding="async" }
+
+![자체 프로토콜을 쓰는 네트워크 응용과 원격 응용 접근용 일반 해법 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-03-15-b.webp" | relative_url }}){: width="1475" height="842" loading="lazy" decoding="async" }
+
+*그림 3.15. 자체 프로토콜을 쓰는 네트워크 응용과 원격 응용 접근용 일반 해법 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 142. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-03-15-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-03-15-b.webp" | relative_url }})
+
+
 후자는 단말별 설치와 관리를 단순하게 만들 수 있지만 연결 장애와 왕복 지연에 민감하다. 전자는 오프라인 작업에 유리할 수 있지만 재연결 시 충돌 해결과 동기화 정책이 필요하다. X 윈도 시스템 같은 네트워크 윈도 환경에서는 화면 장치를 관리하는 쪽과 그 화면을 사용하는 애플리케이션 사이에 프로토콜이 존재한다. 이때 X 서버는 화면 장치 쪽이라는 점에서 보통의 웹 서비스 용어와 역할 방향이 낯설 수 있다.
 
 ### 3.3.2 가상 데스크톱 환경
@@ -107,6 +130,11 @@ redirect_from:
 ### 3.3.3 분산 투명성을 위한 클라이언트 소프트웨어
 
 클라이언트 스텁은 로컬 함수처럼 보이는 호출을 네트워크 메시지로 바꾸고 응답을 반환값으로 변환한다. 이름 해석과 재바인딩은 서비스의 위치 변경을 감출 수 있다. 복제본 선택이나 캐시도 사용자가 원격 배치를 직접 다루지 않게 돕는다.
+
+![클라이언트가 서버 복제를 투명하게 이용하는 방식]({{ "/assets/images/ds/ds4-book-fig-03-18.webp" | relative_url }}){: width="1600" height="583" loading="lazy" decoding="async" }
+
+*그림 3.18. 클라이언트가 서버 복제를 투명하게 이용하는 방식. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 149. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-18.webp" | relative_url }})
+
 
 그러나 원격 호출은 실제 로컬 호출과 같은 실패 조건을 갖지 않는다. 타임아웃이 나도 서버가 이미 요청을 실행했을 수 있다. 결제처럼 부작용이 있는 작업을 무조건 재시도하면 중복 처리가 생길 수 있으므로 요청 식별과 중복 방지 같은 서버 측 계약이 필요하다. 투명성은 편의이지 네트워크 실패를 없애는 보증이 아니다.
 
@@ -124,17 +152,32 @@ redirect_from:
 
 객체 서버는 원격 요청을 받아 대상 객체의 메서드를 호출할 수 있는 실행 환경을 제공한다. 객체는 상태와 그 상태에 작용하는 코드를 가지며, 서버는 요청을 적절한 객체와 구현으로 연결한다. 서비스별로 서버 전체를 따로 만드는 대신 객체와 호출 정책을 바꿀 수 있다.
 
+![객체의 생성과 활성화 정책을 지원하는 객체 서버 구성]({{ "/assets/images/ds/ds4-book-fig-03-20.webp" | relative_url }}){: width="1342" height="1600" loading="lazy" decoding="async" }
+
+*그림 3.20. 객체의 생성과 활성화 정책을 지원하는 객체 서버 구성. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 156. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-20.webp" | relative_url }})
+
+
 일시 객체는 서버가 종료되기 전에도 사용이 끝나면 사라질 수 있다. 첫 호출 때 생성하면 사용하지 않는 객체의 자원을 아끼지만 첫 호출이 느려질 수 있다. 반대로 미리 생성하면 즉시 호출할 수 있는 대신 사용하지 않을 객체도 자원을 차지한다. 지속 객체의 상태를 재시작 후 복원하려면 외부 저장과 식별 방법이 별도로 필요하다. 같은 객체에 동시 요청이 들어올 때의 직렬화 여부 역시 정책으로 정해야 한다.
 
 ### 3.4.3 Apache 웹 서버의 예
 
 교재는 Apache 웹 서버를 메커니즘과 정책의 분리 사례로 설명한다. 이식 가능한 런타임은 파일, 네트워크, 스레드 등의 운영체제 차이를 감추는 인터페이스를 제공한다. 서버의 모듈은 요청 처리의 특정 단계에 참여해 인증이나 콘텐츠 생성 등의 기능을 확장한다.
 
+![Apache 웹 서버의 런타임과 요청 처리 모듈 구성]({{ "/assets/images/ds/ds4-book-fig-03-22.webp" | relative_url }}){: width="1600" height="1041" loading="lazy" decoding="async" }
+
+*그림 3.22. Apache 웹 서버의 런타임과 요청 처리 모듈 구성. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 160. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-22.webp" | relative_url }})
+
+
 핵심은 모든 요청에 한 가지 처리 코드를 고정하는 대신 처리 단계와 모듈의 결합 방식을 제공한다는 점이다. 어떤 모듈이 요청을 맡을지, 어느 순서로 실행할지에 따라 결과가 달라진다. 모듈을 추가할수록 확장성은 좋아지지만 설정 충돌과 보안 검토 범위도 커진다. 실제 동작은 서버 버전과 활성화된 모듈의 설정에 따라 확인해야 한다.
 
 ### 3.4.4 서버 클러스터
 
 서버 클러스터는 네트워크로 연결된 여러 머신이 함께 서비스를 제공하는 구성이다. 가상의 주문 서비스라면 앞단이 요청을 받아 애플리케이션 서버로 분배하고, 애플리케이션 서버는 뒤쪽 저장소에서 주문 상태를 읽거나 갱신한다. 클라이언트에는 하나의 서비스처럼 보여도 내부에는 여러 장애 지점이 있다.
+
+![부하 분산 계층과 응용 서버, 데이터 서버로 이루어진 3계층 서버 클러스터]({{ "/assets/images/ds/ds4-book-fig-03-23.webp" | relative_url }}){: width="1600" height="708" loading="lazy" decoding="async" }
+
+*그림 3.23. 부하 분산 계층과 응용 서버, 데이터 서버로 이루어진 3계층 서버 클러스터. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 162. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-23.webp" | relative_url }})
+
 
 분배기는 연결 또는 요청을 선택한 서버로 전달한다. 특정 서버에만 세션이 남아 있으면 다른 서버로 보냈을 때 세션을 찾지 못할 수 있다. 공통 저장소로 상태를 옮기거나 라우팅을 고정하는 선택지가 있지만 각각 저장소 의존성과 장애 복구 문제를 갖는다. 분배기 자체도 중복 구성과 장애 감지가 없으면 단일 장애 지점이 된다.
 
@@ -157,6 +200,11 @@ redirect_from:
 ### 3.5.2 코드 이동 모델
 
 이동 대상을 세 부분으로 나누면 문제를 명확하게 볼 수 있다. **코드**는 실행할 명령어이고, **실행 상태**는 프로그램 카운터와 스택 등 현재 진행 상황이다. **자원 참조**는 파일, 장치, 연결처럼 외부에서 사용하는 대상을 가리킨다.
+
+![코드 이동을 시작하는 위치와 실행 방식에 따른 네 가지 코드 이동 모델]({{ "/assets/images/ds/ds4-book-fig-03-28.webp" | relative_url }}){: width="1600" height="1484" loading="lazy" decoding="async" }
+
+*그림 3.28. 코드 이동을 시작하는 위치와 실행 방식에 따른 네 가지 코드 이동 모델. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 173. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-03-28.webp" | relative_url }})
+
 
 약한 이동성은 코드를 목적지로 보내 그곳에서 새로 실행하는 방식이다. 강한 이동성은 실행 중인 상태까지 전달해 중단 지점에서 계속하는 방식이다. 후자는 상태를 표현하고 복원해야 하므로 런타임과 운영체제의 지원이 더 까다롭다. 코드만 복사했는데 열린 소켓과 스택까지 이어진다고 가정해서는 안 된다.
 

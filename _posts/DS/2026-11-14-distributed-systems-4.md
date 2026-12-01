@@ -40,6 +40,11 @@ last_modified_at: 2026-11-30
 
 두 프로그램이 같은 바이트를 주고받아도 그 의미에 합의하지 않으면 통신은 실패한다. 프로토콜은 메시지 형식과 교환 순서, 각 참여자의 동작을 정하는 규칙이다. 계층화하면 한 층이 아래 층의 서비스를 이용하면서 위 층에 더 높은 수준의 인터페이스를 제공한다.[^foundation]
 
+![통신 프로토콜 계층의 전형적인 구성]({{ "/assets/images/ds/ds4-book-fig-04-01.webp" | relative_url }}){: width="1600" height="1132" loading="lazy" decoding="async" }
+
+*그림 4.1. 통신 프로토콜 계층의 전형적인 구성. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 184. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-01.webp" | relative_url }})
+
+
 OSI 참조 모델은 물리, 데이터 링크, 네트워크, 전송, 세션, 표현, 응용의 일곱 계층으로 생각을 나눈다. 물리 계층은 신호를 다루고 링크 계층은 인접 구간의 프레임을 다룬다. 네트워크 계층은 경로를 선택하며 전송 계층은 종단 간 통신 서비스를 제공한다. 위쪽 계층은 대화, 데이터 표현, 애플리케이션 프로토콜을 설명한다. 이는 사고를 돕는 모델이지 인터넷 프로토콜이 반드시 일곱 개의 독립 구현으로 나뉜다는 뜻은 아니다.
 
 보낼 때 각 계층은 필요한 제어 정보를 붙이고 수신 측은 이를 해석한다. 예를 들어 IP는 패킷을 목적지로 전달하려고 시도하지만 손실 없는 전달을 보장하지 않는다. TCP는 연결 위에 순서가 있는 바이트 스트림을 제공하고, UDP는 데이터그램을 제공한다. TCP에서 애플리케이션의 한 번 쓰기와 한 번 읽기가 같은 메시지 경계를 만든다고 가정해서는 안 된다. 또한 연결이 끊긴 뒤 원격 업무가 실제로 완료됐는지는 TCP만으로 알 수 없다.
@@ -63,11 +68,21 @@ OSI 참조 모델은 물리, 데이터 링크, 네트워크, 전송, 세션, 표
 3. 서버가 로컬 구현을 실행하고 서버 스텁이 결과를 메시지로 만든다.
 4. 클라이언트 스텁이 응답을 해석해 호출자에게 반환한다.
 
+![클라이언트 스텁과 서버 스텁을 거치는 RPC 요청 전달 단계(반환 경로 생략)]({{ "/assets/images/ds/ds4-book-fig-04-07.webp" | relative_url }}){: width="1600" height="756" loading="lazy" decoding="async" }
+
+*그림 4.7. 클라이언트 스텁과 서버 스텁을 거치는 RPC 요청 전달 단계(반환 경로 생략). 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 196. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-07.webp" | relative_url }})
+
+
 스텁은 통신 코드를 숨겨 접근을 단순화한다. 그러나 네트워크 지연이나 부분 장애까지 로컬 함수처럼 사라지는 것은 아니다. 서버가 실행하기 전 요청이 사라졌는지, 실행 후 응답이 사라졌는지 타임아웃만으로 구별할 수 없다. 재시도는 조회처럼 부작용이 없는 작업에는 유용할 수 있지만, 결제 같은 작업은 중복 실행을 막는 업무 식별자와 서버 측 중복 처리 설계가 필요하다. 그 설계가 없는데 재시도만 넣어서는 정확히 한 번 실행을 보장할 수 없다.
 
 ### 4.2.2 매개변수 전달
 
 **마샬링(marshaling)**은 인자와 연산 정보를 바이트열로 인코딩하고, 언마샬링은 수신 측이 약속된 형식으로 이를 해석하는 과정이다. 양쪽은 필드의 타입과 순서, 문자 인코딩, 정수 표현과 바이트 순서에 합의해야 한다. 기계 내부 표현을 그대로 복사하면 서로 다른 환경에서 같은 값을 다르게 읽을 수 있다.
+
+![원격 객체를 참조 또는 값으로 전달하는 두 방식]({{ "/assets/images/ds/ds4-book-fig-04-10.webp" | relative_url }}){: width="1600" height="710" loading="lazy" decoding="async" }
+
+*그림 4.10. 원격 객체를 참조 또는 값으로 전달하는 두 방식. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 200. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-10.webp" | relative_url }})
+
 
 특히 포인터는 호출자 주소 공간의 주소다. 그 숫자를 서버에 보내도 서버의 주소 공간에서 같은 객체를 가리키지 않는다. 필요한 값을 복사해 보내거나, 서버가 해석할 수 있는 객체 식별자를 계약에 넣어야 한다. 복사한 값의 변경을 원본에 반영하려면 반환값이나 별도 갱신 절차도 필요하다. 큰 객체 그래프를 무심코 전달하면 직렬화 비용과 데이터 일관성 문제도 생긴다.
 
@@ -75,11 +90,23 @@ OSI 참조 모델은 물리, 데이터 링크, 네트워크, 전송, 세션, 표
 
 양쪽 스텁이 같은 프로토콜을 구현하도록 인터페이스 정의 언어(IDL)에서 클라이언트와 서버 코드를 생성할 수 있다. 연산명, 인자와 반환 타입이 공통 계약이 되므로 언어가 달라도 합의된 인코딩을 구현할 수 있다. 또 다른 접근은 프로그래밍 언어 환경에 원격 호출을 통합하는 것이다. 어느 방법이든 계약이 바뀌면 기존 클라이언트와의 호환성을 따져야 한다.
 
+![인터페이스 정의에서 클라이언트와 서버 스텁을 만드는 과정]({{ "/assets/images/ds/ds4-book-fig-04-12.webp" | relative_url }}){: width="1600" height="1199" loading="lazy" decoding="async" }
+
+*그림 4.12. 인터페이스 정의에서 클라이언트와 서버 스텁을 만드는 과정. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 203. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-12.webp" | relative_url }})
+
+
 생성된 코드가 전달 과정을 숨기더라도 인증, 시간 제한, 버전 호환성과 실패 처리의 책임이 없어지는 것은 아니다. 예를 들어 새 필드를 필수로 바꾼 서버와 이전 클라이언트가 함께 동작해야 한다면, 배포 순서와 이전 메시지의 해석 방법부터 정해야 한다.
 
 ### 4.2.4 RPC의 변형
 
 일반적인 동기 RPC는 결과를 기다린다. 책에서 설명하는 비동기 RPC는 서버가 요청을 받았다는 확인을 먼저 보내고 이후 작업한다. 이 확인은 **처리 완료가 아니다**. 결과가 나중에 필요하다면 콜백을 받거나 결과를 조회하는 지연 동기 방식을 쓸 수 있다. 단방향 호출은 수락 확인도 기다리지 않으므로 요청이 실제 처리됐는지 알기 어렵다.[^rpc]
+
+![동기 원격 호출과 비동기 원격 호출의 차이 (a)]({{ "/assets/images/ds/ds4-book-fig-04-14-a.webp" | relative_url }}){: width="1437" height="831" loading="lazy" decoding="async" }
+
+![동기 원격 호출과 비동기 원격 호출의 차이 (b)]({{ "/assets/images/ds/ds4-book-fig-04-14-b.webp" | relative_url }}){: width="1147" height="832" loading="lazy" decoding="async" }
+
+*그림 4.14. 동기 원격 호출과 비동기 원격 호출의 차이. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 206. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-04-14-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-04-14-b.webp" | relative_url }})
+
 
 멀티캐스트 RPC는 한 요청을 여러 서버로 보낸다. 복제 서버에서 첫 응답만 쓸지, 다수의 일치 결과를 기다릴지, 서로 다른 부분 결과를 합칠지는 업무에 따라 다르다. 가장 빠른 응답이 반드시 올바르거나 최신인 것은 아니다. 수신 집합과 응답 판정 규칙이 호출의 일부다.
 
@@ -88,6 +115,11 @@ OSI 참조 모델은 물리, 데이터 링크, 네트워크, 전송, 세션, 표
 ### 4.3.1 소켓을 이용한 일시적 메시지 전달
 
 소켓은 프로세스가 네트워크 통신을 사용하는 끝점이다. 서버는 주소와 포트를 결합하고 연결 지향 방식이라면 연결을 기다려 수락한다. 클라이언트는 서버 주소로 연결한 뒤 양쪽이 데이터를 주고받는다. 데이터그램 방식은 연결 설정 없이 메시지를 보낼 수 있지만 손실이나 순서 변경을 애플리케이션이 감안해야 한다.[^messaging]
+
+![소켓을 이용한 연결 설정, 메시지 전송, 연결 종료 순서]({{ "/assets/images/ds/ds4-book-fig-04-18.webp" | relative_url }}){: width="1600" height="406" loading="lazy" decoding="async" }
+
+*그림 4.18. 소켓을 이용한 연결 설정, 메시지 전송, 연결 종료 순서. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 209. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-18.webp" | relative_url }})
+
 
 소켓은 유연하지만 수신 버퍼, 메시지 경계, 재연결과 오류 처리를 애플리케이션이 직접 다뤄야 한다. 예를 들어 TCP에서 요청의 길이를 먼저 보내는 규칙을 정하지 않으면 수신자는 여러 번 읽은 바이트 중 어디까지가 하나의 요청인지 알기 어렵다. 송신 성공은 로컬 통신 계층에 데이터가 전달됐다는 의미일 수 있으며 상대 업무의 완료를 뜻하지 않는다.
 
@@ -113,15 +145,20 @@ OSI 참조 모델은 물리, 데이터 링크, 네트워크, 전송, 세션, 표
 
 AMQP는 메시징 참여자가 통신할 수 있도록 정한 프로토콜 계열이다. 교재는 1.0 이전 모델과 1.0의 개념을 함께 설명하지만 두 버전은 서로 호환된다고 가정할 수 없다. 제품과 버전에 맞는 계약을 별도로 확인해야 한다.[^messaging]
 
-책의 설명에서 연결은 여러 통신 채널을 담고, 세션과 링크는 메시지 전송의 상태를 관리한다. 수신자가 링크 크레딧을 제시해 보낼 수 있는 양을 조절하면 느린 소비자를 보호하는 데 도움이 된다. 전송이 미정산 상태일 때 수신 측 처리 결과를 교환하고 이후 정산할 수 있다. 다만 전송의 정산은 외부 결제나 이메일 발송까지 한 번만 일어났다는 업무 보장과 다르다.
+**AMQP 1.0**은 하나의 연결에 세션들을 두고 각 세션에서 단방향 링크로 메시지를 전달한다. 수신자가 링크 크레딧을 제공해 전송량을 조절하며, 미정산 전달은 처리 결과를 교환한 뒤 정산할 수 있다. 프로토콜의 전달·정산은 외부 결제나 이메일 발송까지 정확히 한 번 실행됐다는 업무 보장이 아니다.
 
-라우팅은 생산자와 목적지 큐를 분리한다. 메시지의 키나 속성과 바인딩 규칙을 이용해 하나 이상의 큐로 전달할 수 있다. 어떤 라우팅 기능이 있는지는 프로토콜 버전과 브로커 구현에 따라 다르므로, 책의 혼합된 개념 모델을 특정 제품의 설정 문법으로 그대로 옮기지 않는다.
+**AMQP 0-9-1**에서는 하나의 연결을 여러 채널로 나누고 생산자가 익스체인지로 메시지를 보낸다. 익스체인지는 바인딩과 라우팅 키 등에 따라 메시지를 큐로 전달한다. 이 모델의 채널·익스체인지·바인딩은 AMQP 1.0의 세션·링크를 다른 이름으로 부른 것이 아니다.
 
 ## 4.4 멀티캐스트 통신
 
 ### 4.4.1 애플리케이션 수준 트리
 
 배포 설정을 여러 작업 노드에 전파한다고 가정하자. 송신자가 모든 노드에 각각 보내는 대신 애플리케이션 노드들이 오버레이를 구성하고, 메시지를 받은 노드가 자식에게 전달할 수 있다. 그룹 구성은 라우터가 아니라 애플리케이션이 관리한다.[^multicast]
+
+![오버레이의 논리적 링크와 실제 네트워크 경로의 대응]({{ "/assets/images/ds/ds4-book-fig-04-31.webp" | relative_url }}){: width="1600" height="876" loading="lazy" decoding="async" }
+
+*그림 4.31. 오버레이의 논리적 링크와 실제 네트워크 경로의 대응. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 234. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-04-31.webp" | relative_url }})
+
 
 트리는 노드 사이에 유일한 논리 경로를 두므로 중복 전달을 줄이기 쉽다. 반면 중간 노드가 죽으면 그 아래 노드가 단절되므로 재연결과 트리 복구가 필요하다. 메시 형태의 오버레이는 대체 경로를 둘 수 있지만 경로 선택과 중복 억제 비용이 추가된다. 논리적으로 가까운 두 노드가 물리 네트워크에서도 가까운 것은 아니다. 트리의 간선 수만 보고 실제 지연이나 같은 물리 링크의 반복 사용을 판단할 수 없다.
 
@@ -146,6 +183,6 @@ AMQP는 메시징 참여자가 통신할 수 있도록 정한 프로토콜 계�
 [^book]: Maarten van Steen, Andrew S. Tanenbaum, *Distributed Systems*, 4th edition, version 4.01, January 2023, 4장, 인쇄 181–246쪽. [공식 도서 소개](https://www.distributed-systems.net/index.php/books/ds4/). 소개 페이지의 안내 버전은 이 글의 기준 버전과 다를 수 있다.
 [^foundation]: 같은 책, 4.1절, 인쇄 183–191쪽.
 [^rpc]: 같은 책, 4.2절, 인쇄 192–207쪽.
-[^messaging]: 같은 책, 4.3절, 인쇄 208–231쪽.
+[^messaging]: 같은 책, 4.3절, 인쇄 208–231쪽. 버전 구분: [OASIS AMQP 1.0 Transport](https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-transport-v1.0-os.html), [RabbitMQ AMQP 0-9-1 모델](https://www.rabbitmq.com/tutorials/amqp-concepts).
 [^multicast]: 같은 책, 4.4.1–4.4.2절, 인쇄 232–239쪽.
 [^gossip]: 같은 책, 4.4.3절, 인쇄 240–244쪽.

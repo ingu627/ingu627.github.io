@@ -60,6 +60,11 @@ last_modified_at: 2026-11-30
 
 평문을 키와 암호화 알고리즘에 넣으면 암호문이 되고, 적절한 복호 키로 원래 내용을 복원한다. 전송 도중 공격자는 내용을 엿보거나 메시지를 바꾸거나 새로운 메시지를 끼워 넣으려 할 수 있다. 암호문이 보인다고 해서 언제나 안전한 것은 아니다. 암호화만으로 변조를 탐지할 수 있다고 가정하지 말고 인증된 암호화나 메시지 인증 등 무결성 보호도 사용해야 한다. 또한 암호화가 통신 상대, 시점, 데이터 크기 같은 모든 메타데이터를 숨기지는 않는다.[^book]
 
+![통신 도중 도청자와 침입자가 위치하는 방식]({{ "/assets/images/ds/ds4-book-fig-09-03.webp" | relative_url }}){: width="1600" height="762" loading="lazy" decoding="async" }
+
+*그림 9.3. 통신 도중 도청자와 침입자가 위치하는 방식. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 556. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-03.webp" | relative_url }})
+
+
 ### 9.2.2 대칭키와 비대칭키
 
 **대칭키 암호**에서는 통신 양쪽이 같은 비밀 키를 사용한다. 대량 데이터를 처리하기에 유용하지만, 처음에 키를 안전하게 공유하고 유출 시 교체해야 한다. 당사자가 늘면 누가 어떤 키를 공유하는지 관리하기도 복잡해진다.
@@ -82,6 +87,16 @@ last_modified_at: 2026-11-30
 
 키 분배 센터는 당사자들이 각각 센터와 공유하는 비밀을 이용해 서로 사용할 세션 키를 전달할 수 있다. 직접 모든 쌍의 장기 키를 관리할 필요는 줄지만 센터의 신뢰성과 가용성에 의존한다. Diffie–Hellman 방식처럼 공개된 값을 교환해 공유 비밀을 만드는 방법도 있다. 단, 교환 자체에 상대 인증이 없다면 공격자가 양쪽과 각각 키를 만드는 중간자 공격을 막지 못한다.[^book]
 
+![Diffie–Hellman을 이용한 공유 키 교환]({{ "/assets/images/ds/ds4-book-fig-09-05.webp" | relative_url }}){: width="1600" height="505" loading="lazy" decoding="async" }
+
+*그림 9.5. Diffie–Hellman을 이용한 공유 키 교환. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 565. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-05.webp" | relative_url }})
+
+
+![키 분배 센터를 이용한 비밀 키 전달]({{ "/assets/images/ds/ds4-book-fig-09-11.webp" | relative_url }}){: width="1600" height="688" loading="lazy" decoding="async" }
+
+*그림 9.11. 키 분배 센터를 이용한 비밀 키 전달. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 576. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-11.webp" | relative_url }})
+
+
 ## 9.3 인증
 
 ### 9.3.1 인증의 출발점
@@ -98,7 +113,17 @@ last_modified_at: 2026-11-30
 
 Kerberos의 예에서는 클라이언트가 인증 서비스에서 받은 티켓을 이용해 티켓 발급 서비스에 접근하고, 대상 서비스용 티켓을 받아 제시한다. 서비스는 티켓과 인증 자료를 검증한 뒤 세션을 설정한다. 비밀번호를 서비스마다 직접 전달하는 부담을 줄이는 대신 인증 기반과 시간 동기화, 티켓 수명 관리가 중요하다. 티켓이 탈취되거나 시간이 크게 어긋나면 의도하지 않은 접근 또는 정상 요청 실패가 발생할 수 있다.[^book]
 
+![Kerberos 티켓을 이용한 인증 절차]({{ "/assets/images/ds/ds4-book-fig-09-16.webp" | relative_url }}){: width="1600" height="602" loading="lazy" decoding="async" }
+
+*그림 9.16. Kerberos 티켓을 이용한 인증 절차. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 582. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-16.webp" | relative_url }})
+
+
 보안 채널은 상대 인증, 키 협상, 이후 메시지의 기밀성과 무결성을 함께 다뤄야 한다. 채널을 닫은 뒤에도 애플리케이션의 권한 검사와 세션 종료 정책은 별개로 필요하다.
+
+![TLS 1.3에서 보안 채널을 설정하는 교재의 단계별 예]({{ "/assets/images/ds/ds4-book-fig-09-18.webp" | relative_url }}){: width="1600" height="1023" loading="lazy" decoding="async" }
+
+*그림 9.18. TLS 1.3에서 보안 채널을 설정하는 교재의 단계별 예. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 584. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-18.webp" | relative_url }})
+
 
 ## 9.4 분산 시스템에서의 신뢰
 
@@ -126,6 +151,13 @@ Kerberos의 예에서는 클라이언트가 인증 서비스에서 받은 티켓
 
 인증된 사용자가 기록을 열려고 한다. 접근 제어는 **주체**, **객체**, **요청한 행위**를 놓고 정책에 맞는지 판단한다. 이를 가로채 판단하는 참조 모니터는 우회와 변조가 어려워야 하며, 보호 대상에 대한 각 접근을 검사해야 한다.[^book]
 
+![접근 제어 목록과 capability의 권한 표현 (a)]({{ "/assets/images/ds/ds4-book-fig-09-23-a.webp" | relative_url }}){: width="1600" height="466" loading="lazy" decoding="async" }
+
+![접근 제어 목록과 capability의 권한 표현 (b)]({{ "/assets/images/ds/ds4-book-fig-09-23-b.webp" | relative_url }}){: width="1600" height="465" loading="lazy" decoding="async" }
+
+*그림 9.23. 접근 제어 목록과 capability의 권한 표현. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 597. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-09-23-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-09-23-b.webp" | relative_url }})
+
+
 [![가상 진료 기록 요청에서 인증과 인가 및 정책 조건의 관계](/assets/images/ds/ds4-ch09-authorization.webp)](/assets/images/ds/ds4-ch09-authorization.webp "원본 도식 열기")
 
 *직접 구성한 개념도. 참고: 교재 9.3절과 9.5절.*
@@ -144,6 +176,11 @@ Kerberos의 예에서는 클라이언트가 인증 서비스에서 받은 티켓
 
 사용자가 메일 클라이언트에 자신의 메일 읽기를 맡기고 싶다고 하자. 계정 비밀번호를 넘기면 클라이언트가 읽기 이외의 기능까지 얻을 수 있고 비밀번호를 회수하기도 어렵다. 대신 읽기 범위와 유효기간을 제한한 권한 증표를 발급하면 위임 범위를 줄일 수 있다.
 
+![프록시를 사용한 접근 권한 위임 구조]({{ "/assets/images/ds/ds4-book-fig-09-24.webp" | relative_url }}){: width="1600" height="343" loading="lazy" decoding="async" }
+
+*그림 9.24. 프록시를 사용한 접근 권한 위임 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 602. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-24.webp" | relative_url }})
+
+
 위임받은 주체가 다시 위임할 때는 원래 권한보다 넓어지지 않도록 제한한다. 증표를 가진 사람이 누구든 사용할 수 있는 방식이라면 유출 자체가 위험이므로 저장과 전송을 보호해야 한다. 만료는 노출 기간을 줄이지만 즉각적인 회수는 아니다. 철회 목록이나 온라인 확인을 도입하면 통제력은 늘지만 서비스 의존성과 지연이 생긴다.
 
 ### 9.5.4 분산 인가의 예
@@ -157,6 +194,11 @@ Kerberos의 예에서는 클라이언트가 인증 서비스에서 받은 티켓
 ### 9.6.1 방화벽
 
 방화벽은 정해진 경계를 통과하는 트래픽을 규칙에 따라 허용하거나 차단한다. 패킷 필터는 주소와 포트 같은 정보를 살피고, 애플리케이션 수준 게이트웨이는 더 높은 수준의 통신을 중계하거나 검사할 수 있다. 경계를 통과하지 않는 경로, 잘못된 규칙, 내부에서 시작된 공격은 별도로 다뤄야 한다. 암호화된 내용을 방화벽이 항상 볼 수 있는 것도 아니다.
+
+![방화벽과 내부 네트워크의 보호 경계]({{ "/assets/images/ds/ds4-book-fig-09-26.webp" | relative_url }}){: width="1600" height="676" loading="lazy" decoding="async" }
+
+*그림 9.26. 방화벽과 내부 네트워크의 보호 경계. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 610. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-09-26.webp" | relative_url }})
+
 
 ### 9.6.2 침입 탐지의 기초
 

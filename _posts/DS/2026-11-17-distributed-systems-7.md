@@ -56,9 +56,23 @@ last_modified_at: 2026-11-30
 
 **순차 일관성**은 모든 연산이 어떤 하나의 순차적 순서로 실행된 것처럼 보여야 한다는 조건이다. 그 순서에서 각 프로세스 자신의 프로그램 순서는 유지된다. 서로 다른 프로세스의 연산은 실제 시간과 다른 순서로 배치될 수 있다. 따라서 먼저 끝난 쓰기를 나중에 시작한 읽기가 반드시 반영한다는 보장은 이 정의만으로 나오지 않는다.
 
+![프로세스의 연산을 하나의 순서로 설명하는 순차 일관성 (a)]({{ "/assets/images/ds/ds4-book-fig-07-03-a.webp" | relative_url }}){: width="1182" height="503" loading="lazy" decoding="async" }
+
+![프로세스의 연산을 하나의 순서로 설명하는 순차 일관성 (b)]({{ "/assets/images/ds/ds4-book-fig-07-03-b.webp" | relative_url }}){: width="1182" height="503" loading="lazy" decoding="async" }
+
+*그림 7.3. 프로세스의 연산을 하나의 순서로 설명하는 순차 일관성. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 397. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-03-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-03-b.webp" | relative_url }})
+
+
 **선형화 가능성**은 각 연산이 호출과 응답 사이의 한 시점에 일어난 것처럼 보이도록 한다. 특히 한 연산이 끝난 뒤 다른 연산이 시작되었다면 그 실제 순서를 보존한다. 예를 들어 재고를 0으로 바꾸는 쓰기가 완료된 뒤 시작한 읽기가 다른 쓰기 없이 이전 값을 반환하면 선형화 가능하지 않다. 순차 일관성과 달리 실제 시간의 선후관계가 제약이 된다.
 
 **인과 일관성**은 의존하는 쓰기들의 순서를 모든 관찰자에게 유지한다. 가령 게시글을 읽고 답글을 작성했다면 답글보다 원글이 먼저 보이도록 해야 한다. 서로 영향을 주지 않은 동시 쓰기는 복제본마다 다른 순서로 관찰할 수 있다. 의존성을 추적할 메타데이터와, 의존 작업이 도착할 때까지 기다리는 처리가 필요하다.
+
+![인과관계가 있는 쓰기와 동시 쓰기의 관찰 순서 (a)]({{ "/assets/images/ds/ds4-book-fig-07-09-a.webp" | relative_url }}){: width="1600" height="430" loading="lazy" decoding="async" }
+
+![인과관계가 있는 쓰기와 동시 쓰기의 관찰 순서 (b)]({{ "/assets/images/ds/ds4-book-fig-07-09-b.webp" | relative_url }}){: width="1600" height="430" loading="lazy" decoding="async" }
+
+*그림 7.9. 인과관계가 있는 쓰기와 동시 쓰기의 관찰 순서. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 402. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-09-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-09-b.webp" | relative_url }})
+
 
 연산을 하나씩 동기화하는 대신 잠금으로 묶을 수도 있다. **진입 일관성**에서는 보호 대상 데이터와 잠금을 연결하고, 잠금을 획득할 때 해당 데이터를 최신 상태로 맞춘다. 잠금 없이 읽은 다른 데이터는 오래될 수 있다. 따라서 어떤 데이터를 어느 잠금이 보호하는지 잘못 지정하면 애플리케이션이 기대한 보호를 받지 못한다. 트랜잭션의 직렬 가능성과 개별 읽기·쓰기의 순차 일관성은 서로 다른 단위의 계약이므로 같은 말로 취급하지 않는다.
 
@@ -73,6 +87,18 @@ last_modified_at: 2026-11-30
 일관성을 완전 동기화와 무제한 지연의 이분법으로만 볼 필요는 없다. **연속 일관성**은 애플리케이션이 허용할 편차를 정한다. 책은 측정 단위인 conit을 두고 수치 편차, 오래된 정도, 쓰기 순서 편차를 구분한다.[^book]
 
 예를 들어 창고별 통계의 conit을 상품별 집계로 정의할 수 있다. 수치 편차는 빠진 변경량 또는 값의 차이, 시간 편차는 반영 지연, 순서 편차는 아직 최종 순서가 확정되지 않은 변경의 범위로 표현할 수 있다. 어느 한 축이 작다고 나머지 축도 자동으로 작아지는 것은 아니다. 경계를 지키려면 전파 상태를 추적해야 하며, 통신 장애 중에는 경계를 유지하기 위해 쓰기를 대기시키거나 거부해야 할 수 있다.
+
+![복제본의 conit 수치 편차를 추적하는 교재 예]({{ "/assets/images/ds/ds4-book-fig-07-15.webp" | relative_url }}){: width="1600" height="965" loading="lazy" decoding="async" }
+
+*그림 7.15. 복제본의 conit 수치 편차를 추적하는 교재 예. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 412. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-07-15.webp" | relative_url }})
+
+
+![conit의 세분화에 따라 갱신 전파가 달라지는 예 (a)]({{ "/assets/images/ds/ds4-book-fig-07-16-a.webp" | relative_url }}){: width="1425" height="733" loading="lazy" decoding="async" }
+
+![conit의 세분화에 따라 갱신 전파가 달라지는 예 (b)]({{ "/assets/images/ds/ds4-book-fig-07-16-b.webp" | relative_url }}){: width="1425" height="733" loading="lazy" decoding="async" }
+
+*그림 7.16. conit의 세분화에 따라 갱신 전파가 달라지는 예. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 413. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-16-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-16-b.webp" | relative_url }})
+
 
 ## 7.3 클라이언트 중심 일관성 모델
 
@@ -90,13 +116,38 @@ last_modified_at: 2026-11-30
 
 **단조 쓰기**는 한 클라이언트의 쓰기를 그 클라이언트가 시작한 순서대로 처리한다. 설정을 먼저 만들고 그 설정을 바꾸는 두 요청이 서로 다른 복제본에 도착하더라도 두 번째가 첫 번째보다 앞서 적용되지 않아야 한다. 다른 클라이언트의 동시 변경을 어떻게 병합할지는 별도의 문제다.
 
+![클라이언트의 쓰기를 순서대로 적용하는 단조 쓰기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-19-a.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+![클라이언트의 쓰기를 순서대로 적용하는 단조 쓰기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-19-b.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+![클라이언트의 쓰기를 순서대로 적용하는 단조 쓰기 (c)]({{ "/assets/images/ds/ds4-book-fig-07-19-c.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+![클라이언트의 쓰기를 순서대로 적용하는 단조 쓰기 (d)]({{ "/assets/images/ds/ds4-book-fig-07-19-d.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+*그림 7.19. 클라이언트의 쓰기를 순서대로 적용하는 단조 쓰기. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 419. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-19-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-19-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-07-19-c.webp" | relative_url }}) · [그림 크게 보기 (d)]({{ "/assets/images/ds/ds4-book-fig-07-19-d.webp" | relative_url }})
+
+
 ### 7.3.3 자신의 쓰기 읽기
 
 **자신의 쓰기 읽기**는 클라이언트가 데이터를 변경한 뒤 읽을 때 그 쓰기의 효과가 반영되도록 한다. 프로필 사진을 바꾸고 새로 고침했는데 이전 사진이 나타나는 문제를 피하는 데 필요하다. 이후 다른 쓰기가 자신의 변경을 덮어쓸 수는 있으므로, ‘쓴 값이 영원히 그대로 보인다’는 뜻은 아니다.
 
+![클라이언트가 자신의 쓰기 결과를 읽는 보장 (a)]({{ "/assets/images/ds/ds4-book-fig-07-20-a.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+![클라이언트가 자신의 쓰기 결과를 읽는 보장 (b)]({{ "/assets/images/ds/ds4-book-fig-07-20-b.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+*그림 7.20. 클라이언트가 자신의 쓰기 결과를 읽는 보장. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 421. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-20-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-20-b.webp" | relative_url }})
+
+
 ### 7.3.4 읽기 뒤 쓰기
 
 **읽기 뒤 쓰기**는 읽은 상태에 기반한 다음 쓰기가 그 상태 또는 이를 반영한 후속 상태에서 처리되도록 한다. 원글을 읽고 답글을 작성한 경우, 복제본이 답글을 적용하기 전에 원글의 관련 변경을 갖추도록 할 수 있다. 다만 원글과 답글처럼 여러 항목에 걸친 의존성을 시스템이 실제로 추적하고 전파해야 한다. 단일 항목에 대한 보장만 있다고 일반적인 교차 항목 인과성이 저절로 생기지는 않는다.
+
+![읽기에 이어지는 쓰기의 순서 보장 (a)]({{ "/assets/images/ds/ds4-book-fig-07-21-a.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+![읽기에 이어지는 쓰기의 순서 보장 (b)]({{ "/assets/images/ds/ds4-book-fig-07-21-b.webp" | relative_url }}){: width="1157" height="266" loading="lazy" decoding="async" }
+
+*그림 7.21. 읽기에 이어지는 쓰기의 순서 보장. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 422. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-07-21-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-07-21-b.webp" | relative_url }})
+
 
 ### 7.3.5 ZooKeeper 사례를 읽는 방법
 
@@ -136,6 +187,11 @@ last_modified_at: 2026-11-30
 
 **주 복제본 기반** 방식은 특정 데이터의 쓰기 순서를 주 서버가 정한다. 원격 쓰기 방식에서는 요청을 주 서버로 보내고 주 서버가 백업에 변경을 전달한다. 모든 백업을 기다릴지, 먼저 응답하고 비동기로 전달할지는 지연과 장애 시 손실 가능성에 영향을 준다. 비동기 백업에서 읽으면 아직 전파되지 않은 값을 볼 수 있으므로 응답 정책만 보고 선형화 가능하다고 판단할 수 없다.
 
+![주 복제본과 백업 복제본의 갱신 전파]({{ "/assets/images/ds/ds4-book-fig-07-30.webp" | relative_url }}){: width="1600" height="1092" loading="lazy" decoding="async" }
+
+*그림 7.30. 주 복제본과 백업 복제본의 갱신 전파. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 439. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-07-30.webp" | relative_url }})
+
+
 주 역할을 쓰기가 발생하는 곳으로 옮겨 로컬에서 여러 변경을 수행할 수도 있다. 이동 중 기존 주 서버가 계속 쓰기를 받지 않도록 소유권 이전을 조정해야 한다. 연결이 끊긴 장치에 주 역할을 넘기는 경우에는 다른 곳의 쓰기를 제한하고 재연결 시 변경을 전파하는 조건을 따져야 한다.
 
 ### 7.5.2 복제 쓰기와 정족수
@@ -153,6 +209,11 @@ last_modified_at: 2026-11-30
 ### 7.5.3 캐시 일관성 프로토콜
 
 캐시가 오래되었는지 감지하는 시점과 일관성을 유지하는 방식은 별개다. 실행 중 서버에 확인하거나 서버의 무효화 메시지를 받을 수 있다. 갱신 시 서버에 즉시 전달하는 **write-through**는 서버 반영을 늦추는 **write-back**과 구별된다. write-back은 여러 변경을 묶을 수 있지만 반영 전 클라이언트가 실패하면 아직 전달되지 않은 변경이 손실될 수 있다. 어느 방식이든 동시 쓰기 제어와 실패 복구는 따로 필요하다.
+
+![NFS 캐시와 파일 갱신의 일관성 문제]({{ "/assets/images/ds/ds4-book-fig-07-33.webp" | relative_url }}){: width="1600" height="743" loading="lazy" decoding="async" }
+
+*그림 7.33. NFS 캐시와 파일 갱신의 일관성 문제. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 445. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-07-33.webp" | relative_url }})
+
 
 파일 캐시에서는 열기·닫기 경계를 활용할 수도 있다. 교재의 NFS 사례에서는 닫을 때 변경을 서버에 반영하고 다시 열 때 캐시를 검증하는 접근과 위임·회수 기법을 설명한다. 이런 세션 경계는 모든 순간에 모든 클라이언트가 같은 값을 본다는 뜻이 아니다.
 

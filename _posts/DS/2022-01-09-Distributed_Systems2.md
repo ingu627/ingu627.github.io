@@ -40,6 +40,11 @@ redirect_from:
 
 계층은 상위 기능이 하위 기능을 이용하도록 책임을 나눈다. 엄격한 형태에서는 바로 아래 계층만 호출하고, 다른 형태에서는 한 계층을 건너뛴다. 운영체제가 등록된 콜백을 실행하는 것처럼 하위 계층에서 상위 계층으로 제어가 올라가는 경우도 있다. 계층 경계는 변경의 영향을 좁히지만, 하위 계층에 의존성이 몰리거나 호출이 여러 번 이어지면 비용과 장애 전파도 생긴다.
 
+![계층별 프로토콜과 서비스 인터페이스의 관계]({{ "/assets/images/ds/ds4-book-fig-02-02.webp" | relative_url }}){: width="1600" height="830" loading="lazy" decoding="async" }
+
+*그림 2.2. 계층별 프로토콜과 서비스 인터페이스의 관계. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 59. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-02.webp" | relative_url }})
+
+
 통신에서는 **서비스**가 제공하는 기능, **인터페이스**가 그 기능을 호출하는 방법, **프로토콜**이 통신 당사자가 따르는 규칙을 뜻한다. 예를 들어 애플리케이션은 소켓 인터페이스로 연결과 송수신을 요청하고, TCP 구현은 바이트의 순서와 손실 복구를 처리한다. TCP 연결이 끊긴 뒤 원격 애플리케이션이 요청을 처리했는지까지 자동으로 알려 주지는 않는다.
 
 가상의 예약 서비스는 화면 입력을 받는 인터페이스 계층, 예약 가능 여부를 판단하는 처리 계층, 예약 기록을 저장하는 데이터 계층으로 생각할 수 있다. 이는 **논리적** 구분이다. 세 계층이 반드시 세 대의 서버에 각각 놓인다는 뜻은 아니다. 반대로 같은 계층이 여러 서버에 나뉠 수도 있다.
@@ -48,6 +53,11 @@ redirect_from:
 
 서비스 지향 방식은 기능을 명확한 인터페이스를 가진 독립적인 서비스로 감싼다. 원격 객체에서는 클라이언트의 프록시가 메서드 호출을 메시지로 변환하고 서버의 스텁이 이를 풀어 실제 객체를 호출한다. 응답은 반대 방향으로 돌아온다. 호출 모양은 로컬 함수처럼 보여도 네트워크 지연과 부분 장애는 사라지지 않는다. 원격 객체의 상태가 반드시 여러 기계에 분산되는 것도 아니다.
 
+![클라이언트의 프록시가 원격 객체 호출을 전달하는 구조]({{ "/assets/images/ds/ds4-book-fig-02-06.webp" | relative_url }}){: width="1600" height="822" loading="lazy" decoding="async" }
+
+*그림 2.6. 클라이언트의 프록시가 원격 객체 호출을 전달하는 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 64. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-06.webp" | relative_url }})
+
+
 마이크로서비스는 보통 별도 네트워크 프로세스로 실행되는 독립 서비스다. 크기에 대한 보편적인 기준보다 책임의 분리와 독립성이 중요하다. 예를 들어 주문과 결제를 따로 배포해도 주문이 결제 내부 데이터베이스를 직접 수정한다면 실제 결합은 여전히 강하다. 다른 조직의 결제 서비스를 조합하면 관리 경계를 넘는 계약과 장애 처리도 필요하다.
 
 자원 중심 방식은 주문 같은 대상을 식별자로 나타내고 공통 인터페이스로 접근한다. REST에서는 표현을 주고받으며 요청을 이해하는 데 필요한 정보를 요청에 담는 무상태 상호작용이 중요하다. 이는 서버에 주문 데이터가 없다는 말이 아니라, 각 요청의 해석을 이전 요청의 대화 상태에 의존시키지 않는다는 뜻이다. HTTP의 GET, PUT, POST, DELETE는 흔한 예지만 HTTP를 썼다는 사실만으로 REST 제약을 모두 만족하지는 않는다. 공통 인터페이스는 통합을 단순화하지만 복잡한 다단계 작업에는 별도의 상태 모델이 필요하다.[^styles]
@@ -55,6 +65,13 @@ redirect_from:
 ### 2.1.3 발행-구독 아키텍처
 
 가상의 상점에서 주문 완료 후 배송 준비와 영수증 발송이 필요하다고 하자. 주문 서비스가 각 소비자를 직접 호출하면 소비자가 늘 때마다 주문 서비스의 의존성이 늘어난다. 대신 주문 완료 이벤트를 발행하고 배송과 영수증 서비스가 관심 있는 이벤트를 구독할 수 있다.
+
+![발행·구독과 공유 데이터 공간 방식 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-02-10-a.webp" | relative_url }}){: width="1408" height="783" loading="lazy" decoding="async" }
+
+![발행·구독과 공유 데이터 공간 방식 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-02-10-b.webp" | relative_url }}){: width="1167" height="842" loading="lazy" decoding="async" }
+
+*그림 2.10. 발행·구독과 공유 데이터 공간 방식 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 70. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-02-10-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-02-10-b.webp" | relative_url }})
+
 
 [![주문 서비스가 이벤트 버스를 통해 배송과 영수증 소비자에 알리는 흐름](/assets/images/ds/ds4-ch02-events.webp)](/assets/images/ds/ds4-ch02-events.webp "원본 도식 열기")
 
@@ -74,7 +91,19 @@ redirect_from:
 
 모든 시스템 쌍마다 변환기를 별도로 만들면 조합이 커진다. 공통 브로커를 두면 각 시스템을 공통 형식에 연결하는 방식으로 변환 경로를 줄일 수 있다. 이는 공통 형식과 양방향 어댑터가 가능하다는 가정의 설명이다. 브로커 자체의 가용성, 처리량, 공통 스키마 변경은 새로운 운영 과제가 된다.
 
+![구성 요소마다 어댑터를 연결하는 방식과 공통 브로커를 이용하는 방식 (a)]({{ "/assets/images/ds/ds4-book-fig-02-14-a.webp" | relative_url }}){: width="908" height="692" loading="lazy" decoding="async" }
+
+![구성 요소마다 어댑터를 연결하는 방식과 공통 브로커를 이용하는 방식 (b)]({{ "/assets/images/ds/ds4-book-fig-02-14-b.webp" | relative_url }}){: width="708" height="625" loading="lazy" decoding="async" }
+
+*그림 2.14. 구성 요소마다 어댑터를 연결하는 방식과 공통 브로커를 이용하는 방식. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 76. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-02-14-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-02-14-b.webp" | relative_url }})
+
+
 **인터셉터**는 요청이나 메시지의 제어 흐름 중 정해진 지점에 코드를 삽입한다. 예를 들어 원격 호출을 보내기 전에 인증 정보를 붙이거나 호출 기록을 남길 수 있다. 요청 수준에서 복제본으로 호출을 분기할 수도 있지만, 중복 실행과 복제본 간 일관성은 별도로 설계해야 한다. 메시지 수준에서는 전송 형식을 바꾸는 등 더 낮은 단계의 처리를 넣을 수 있다. 확장 지점이 많을수록 순서와 부작용을 추적하기 어려워진다.
+
+![호출 경로에 인터셉터를 삽입하는 구조]({{ "/assets/images/ds/ds4-book-fig-02-15.webp" | relative_url }}){: width="1600" height="1199" loading="lazy" decoding="async" }
+
+*그림 2.15. 호출 경로에 인터셉터를 삽입하는 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 77. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-15.webp" | relative_url }})
+
 
 ### 2.2.2 변경 가능한 미들웨어
 
@@ -100,7 +129,17 @@ redirect_from:
 
 NFS의 기본 관점은 원격 파일을 로컬 파일과 유사한 인터페이스로 접근하는 것이다. 클라이언트 애플리케이션의 파일 요청은 가상 파일 시스템(VFS)을 거쳐 로컬 파일 시스템 또는 NFS 클라이언트로 전달된다. 원격 요청이면 RPC를 통해 서버에 도달하고 서버 측 파일 시스템이 작업한다.
 
+![NFS 클라이언트와 서버의 파일 접근 구조]({{ "/assets/images/ds/ds4-book-fig-02-20.webp" | relative_url }}){: width="1600" height="785" loading="lazy" decoding="async" }
+
+*그림 2.20. NFS 클라이언트와 서버의 파일 접근 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 85. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-20.webp" | relative_url }})
+
+
 이는 파일 전체를 내려받아 로컬에서 편집하고 완료 후 다시 올리는 모델과 구분된다. 실제 NFS에는 캐시와 버전별 동작이 있으므로 모든 파일 작업이 언제나 즉시 서버와 동기화된다고 가정하면 안 된다. 서버가 제공하는 파일 모델과 로컬 파일 시스템의 표현 능력이 다르면 투명성에도 한계가 있다.
+
+![원격 파일 접근과 파일 전송 방식 비교]({{ "/assets/images/ds/ds4-book-fig-02-19.webp" | relative_url }}){: width="1600" height="585" loading="lazy" decoding="async" }
+
+*그림 2.19. 원격 파일 접근과 파일 전송 방식 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 84. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-19.webp" | relative_url }})
+
 
 ### 2.3.4 예: 웹
 
@@ -116,6 +155,13 @@ NFS의 기본 관점은 원격 파일을 로컬 파일과 유사한 인터페이
 
 구조화된 오버레이는 링이나 트리 같은 규칙을 사용해 키를 담당 노드로 라우팅한다. 분산 해시 테이블(DHT)에서는 데이터의 키와 노드 식별자를 연결해 어느 노드가 값을 담당하는지 찾는다. 가상의 링에서 식별자 3, 8, 13인 노드가 있고 키 6의 담당자를 시계 방향으로 처음 만나는 노드로 정했다면 노드 8이 담당한다.
 
+![Chord 식별자 링의 노드와 키 배치]({{ "/assets/images/ds/ds4-book-fig-02-24.webp" | relative_url }}){: width="1600" height="1028" loading="lazy" decoding="async" }
+
+*그림 2.24. Chord 식별자 링의 노드와 키 배치. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 92. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-24.webp" | relative_url }})
+
+교재 그림은 본문의 예시와 다른 노드와 키를 사용한다.
+
+
 노드가 들어오거나 떠나면 담당 범위와 이웃 정보, 필요한 데이터가 바뀐다. 라우팅 경로가 짧도록 바로 가기 정보를 유지할 수 있지만 장애와 잦은 참여·이탈 시 그 정보도 갱신해야 한다. 해시 키로 정확한 항목을 찾기 쉽다는 것과 임의의 키워드 검색이 쉽다는 것은 다른 문제다.
 
 ### 2.4.2 비구조화된 P2P
@@ -127,6 +173,11 @@ NFS의 기본 관점은 원격 파일을 로컬 파일과 유사한 인터페이
 ### 2.4.3 계층적으로 조직된 P2P
 
 모든 노드가 똑같이 검색하면 규모가 커질수록 비용이 커질 수 있다. 슈퍼 피어는 일부 참여자의 자료 위치나 자원 정보를 모아 검색을 돕고, 슈퍼 피어끼리도 오버레이를 이룰 수 있다. 일반 피어는 연결된 슈퍼 피어를 통해 도움을 받는다. 검색 범위를 줄이는 대신 슈퍼 피어의 장애와 부하가 집중될 수 있으므로 백업과 재연결을 고려한다. 슈퍼 피어 선정 자체도 추가적인 조정 문제다.
+
+![슈퍼피어가 일반 피어를 연결하는 계층형 구조]({{ "/assets/images/ds/ds4-book-fig-02-25.webp" | relative_url }}){: width="1600" height="732" loading="lazy" decoding="async" }
+
+*그림 2.25. 슈퍼피어가 일반 피어를 연결하는 계층형 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 96. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-25.webp" | relative_url }})
+
 
 ### 2.4.4 예: BitTorrent
 
@@ -155,6 +206,11 @@ BitTorrent에서는 파일을 조각으로 나누고 참여자들이 서로 조�
 ### 2.5.3 블록체인 아키텍처
 
 블록체인은 분산 원장을 구현하는 한 방식이다. 참여자는 거래를 전파하고 검증자는 유효한 거래를 블록으로 묶어 이전 블록과 연결한다. 여러 노드에 사본을 보관하면 각자가 검증할 수 있지만, 누가 다음 블록을 추가할지와 충돌하는 제안 중 무엇을 채택할지는 합의 규칙에 달려 있다.
+
+![거래 제안, 검증, 블록 전파의 블록체인 기록 절차]({{ "/assets/images/ds/ds4-book-fig-02-29.webp" | relative_url }}){: width="1600" height="1124" loading="lazy" decoding="async" }
+
+*그림 2.29. 거래 제안, 검증, 블록 전파의 블록체인 기록 절차. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 105. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-02-29.webp" | relative_url }})
+
 
 해시 연결은 과거 데이터의 변경을 탐지하는 데 도움을 주지만, 기록된 입력 자체가 진실이라는 보장은 아니다. 네트워크 분할이나 경쟁 블록, 검증자 선정과 확정 조건도 시스템마다 다르다. 공개 검증의 이점과 함께 복제 비용, 처리 지연, 기록 공개에 따른 프라이버시를 따져야 한다. 중앙 관리자가 신뢰되는 작은 조직이라면 일반 데이터베이스가 더 간단한 대안일 수 있다.
 

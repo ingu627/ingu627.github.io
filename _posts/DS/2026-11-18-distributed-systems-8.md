@@ -54,11 +54,25 @@ last_modified_at: 2026-11-30
 
 시간 중복은 재시도, 정보 중복은 오류 정정 부호, 물리적 중복은 여러 서버 같은 여분의 자원을 사용한다. 여러 계산 결과의 다수결로 하나의 잘못된 값을 가릴 수도 있다. 단, 동일한 소프트웨어 결함이나 공유 전원 장애처럼 복제본이 함께 실패하면 독립적인 고장을 가정한 다수결은 기대대로 작동하지 않는다. 중복 자원뿐 아니라 판정기와 장애 영역도 설계 범위다.[^basics]
 
+![단일 모듈 구성과 세 복제본의 다수결을 이용한 오류 마스킹 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-08-03-a.webp" | relative_url }}){: width="1600" height="92" loading="lazy" decoding="async" }
+
+![단일 모듈 구성과 세 복제본의 다수결을 이용한 오류 마스킹 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-08-03-b.webp" | relative_url }}){: width="1600" height="536" loading="lazy" decoding="async" }
+
+*그림 8.3. 단일 모듈 구성과 세 복제본의 다수결을 이용한 오류 마스킹 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 471. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-03-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-03-b.webp" | relative_url }})
+
+
 ## 8.2 프로세스 회복력
 
 ### 8.2.1 프로세스 그룹
 
 복제 서버를 하나의 논리적 그룹으로 보이면 클라이언트는 구성원 각각의 위치를 알 필요가 줄어든다. 평면 그룹은 구성원이 대등하지만 공동 결정에 통신 비용이 든다. 계층형 그룹은 리더가 결정을 조정하기 쉽지만 리더가 멈추면 새 리더를 정해야 한다.
+
+![평면 프로세스 그룹과 계층형 프로세스 그룹의 통신 구조 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-08-04-a.webp" | relative_url }}){: width="958" height="1100" loading="lazy" decoding="async" }
+
+![평면 프로세스 그룹과 계층형 프로세스 그룹의 통신 구조 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-08-04-b.webp" | relative_url }}){: width="1542" height="1058" loading="lazy" decoding="async" }
+
+*그림 8.4. 평면 프로세스 그룹과 계층형 프로세스 그룹의 통신 구조 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 473. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-04-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-04-b.webp" | relative_url }})
+
 
 그룹의 가입과 탈퇴도 데이터 메시지의 순서와 맞춰야 한다. 새 복제본이 과거 상태를 모른 채 중간 메시지부터 적용하면 다른 복제본과 달라질 수 있다. 실패한 구성원은 자발적으로 탈퇴를 알리지 않기 때문에 멤버십 서비스와 실패 탐지가 필요하다.[^groups]
 
@@ -80,6 +94,11 @@ Raft는 리더와 복제 로그를 사용한다. 리더는 요청을 로그에 �
 
 Paxos는 하나의 결정 위치에서 서로 다른 값이 동시에 선택되지 않도록 한다. 제안자, 수락자, 학습자는 논리적 역할이며 한 서버가 여러 역할을 맡을 수 있다. 수락자 과반이 같은 제안을 수락하면 그 값이 선택되고, 학습자는 이를 확인해 적용한다.
 
+![Paxos의 제안자·수락자·학습자 논리 역할]({{ "/assets/images/ds/ds4-book-fig-08-07.webp" | relative_url }}){: width="1600" height="1289" loading="lazy" decoding="async" }
+
+*그림 8.7. Paxos의 제안자·수락자·학습자 논리 역할. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 481. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-07.webp" | relative_url }})
+
+
 1. 제안자는 이전보다 높은 고유 제안 번호로 **prepare**를 보낸다.
 2. 수락자는 더 높은 번호를 약속한 적이 없다면 낮은 번호의 제안을 수락하지 않겠다고 약속한다. 이미 수락한 값이 있으면 가장 높은 번호의 수락 내용도 알려준다.
 3. 과반의 약속을 받은 제안자는 응답에 이전 수락 값이 있으면 그중 번호가 가장 높은 값을 채택한다. 없을 때만 자신의 값을 사용한다.
@@ -90,6 +109,11 @@ Paxos는 하나의 결정 위치에서 서로 다른 값이 동시에 선택되�
 ### 8.2.5 임의 실패에서의 합의
 
 비잔틴 실패에서는 고장 난 노드가 두 동료에게 상반된 이야기를 할 수 있다. 단순히 받은 값 하나를 믿거나, 같은 상대가 다른 이에게도 같은 말을 했다고 가정하면 안 된다. 교재의 비잔틴 합의 모델에서는 발신자를 식별할 수 있다는 등의 가정 아래 최대 k개의 임의 실패를 견디려면 3k+1개 이상의 구성원이 필요하다. 이는 앞서 살펴본 단일 결과의 다수결과 구분해야 한다.[^byzantine]
+
+![교재의 비잔틴 복제본 하나를 포함하는 PBFT 메시지 단계]({{ "/assets/images/ds/ds4-book-fig-08-18.webp" | relative_url }}){: width="1600" height="762" loading="lazy" decoding="async" }
+
+*그림 8.18. 교재의 비잔틴 복제본 하나를 포함하는 PBFT 메시지 단계. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 499. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-18.webp" | relative_url }})
+
 
 PBFT는 알려진 구성원들의 요청 순서를 정하기 위해 주 서버의 제안과 복제본들의 준비·커밋 메시지를 교환한다. 3k+1개 구성원 중 2k+1개의 증거 집합 두 개는 최소 k+1개에서 겹친다. 그중 적어도 하나는 정상이라는 점이 서로 충돌하는 결정을 막는 데 쓰인다. 클라이언트는 k+1개의 일치 응답으로 적어도 하나의 정상 복제본이 같은 결과를 냈는지 확인한다. 메시지 인증, 뷰 변경과 로그 관리가 필요하며, 안전성과 별도로 진행하려면 통신 지연에 대한 추가 가정이 필요하다.
 
@@ -117,6 +141,15 @@ TCP는 연결이 살아 있는 동안 순서와 재전송을 통해 바이트 �
 
 RPC 실패는 서버를 찾지 못하는 경우, 요청 유실, 요청 수신 후 서버 중단, 응답 유실, 요청을 보낸 클라이언트 중단으로 나눌 수 있다. 각 경우는 클라이언트에서 비슷한 타임아웃으로 보이지만 서버 상태는 다르다.
 
+![클라이언트 요청의 정상 실행과 서버 실행 전·후 충돌 경우 (a)]({{ "/assets/images/ds/ds4-book-fig-08-20-a.webp" | relative_url }}){: width="588" height="414" loading="lazy" decoding="async" }
+
+![클라이언트 요청의 정상 실행과 서버 실행 전·후 충돌 경우 (b)]({{ "/assets/images/ds/ds4-book-fig-08-20-b.webp" | relative_url }}){: width="588" height="414" loading="lazy" decoding="async" }
+
+![클라이언트 요청의 정상 실행과 서버 실행 전·후 충돌 경우 (c)]({{ "/assets/images/ds/ds4-book-fig-08-20-c.webp" | relative_url }}){: width="588" height="414" loading="lazy" decoding="async" }
+
+*그림 8.20. 클라이언트 요청의 정상 실행과 서버 실행 전·후 충돌 경우. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 511. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-20-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-20-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-08-20-c.webp" | relative_url }})
+
+
 가상의 송금 요청에서 서버가 이체를 기록한 직후 응답이 유실됐다고 하자. 같은 요청을 무조건 다시 실행하면 이체가 중복된다. 재시도하지 않으면 애초에 요청이 유실된 경우 이체가 빠진다. 반복해도 효과가 같은 멱등 연산은 재시도하기 쉽지만, 이체처럼 본질적으로 중복 효과가 있는 연산은 요청 식별자와 결과 기록이 필요하다. 중복 기록과 실제 업무 변경을 원자적으로 저장하고, 기록 보존 기간과 외부 시스템의 중복 방지도 함께 정해야 한다. 이것이 없으면 재시도만으로 정확히 한 번의 업무 효과를 보장할 수 없다.
 
 클라이언트가 중단된 뒤 서버에서 계속 도는 작업은 고아 계산이 된다. 세대 번호로 오래된 응답을 구별하거나 만료 시간을 둘 수 있지만, 강제 종료가 이미 발생한 외부 효과를 취소하지는 못한다. 잠금과 후속 작업을 정리하거나 복구한 클라이언트가 이전 결과를 다시 처리하도록 설계해야 한다.[^rpc]
@@ -127,7 +160,19 @@ RPC 실패는 서버를 찾지 못하는 경우, 요청 유실, 요청 수신 �
 
 메시지를 네트워크 계층에서 **수신**하는 것과 애플리케이션에 **전달**하는 것은 다르다. 그룹 통신 계층은 누락된 이전 메시지를 기다리거나 멤버십 변경과 순서를 맞추기 위해 받은 메시지를 잠시 보관할 수 있다. 신뢰성은 해당 그룹의 정상 구성원에게 전달하는 것을 목표로 하므로 어느 구성원 집합을 대상으로 하는지도 명확해야 한다.[^multicast]
 
+![네트워크에서 메시지를 수신하는 시점과 애플리케이션에 전달하는 시점]({{ "/assets/images/ds/ds4-book-fig-08-22.webp" | relative_url }}){: width="1600" height="862" loading="lazy" decoding="async" }
+
+*그림 8.22. 네트워크에서 메시지를 수신하는 시점과 애플리케이션에 전달하는 시점. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 516. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-22.webp" | relative_url }})
+
+
 작은 그룹에서는 각 수신자에게 점대점으로 보내고 확인을 받을 수 있다. 또 송신자가 순번과 메시지 이력을 유지하면 수신자는 빠진 순번을 보고 재전송을 요청할 수 있다. 다만 송신자가 일부에게만 보낸 뒤 중단하면 남은 구성원이 메시지를 복구하고 전달 여부를 맞춰야 한다.
+
+![신뢰성 멀티캐스트의 메시지 전송과 수신 피드백 (a)]({{ "/assets/images/ds/ds4-book-fig-08-24-a.webp" | relative_url }}){: width="1600" height="522" loading="lazy" decoding="async" }
+
+![신뢰성 멀티캐스트의 메시지 전송과 수신 피드백 (b)]({{ "/assets/images/ds/ds4-book-fig-08-24-b.webp" | relative_url }}){: width="1600" height="429" loading="lazy" decoding="async" }
+
+*그림 8.24. 신뢰성 멀티캐스트의 메시지 전송과 수신 피드백. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 518. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-24-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-24-b.webp" | relative_url }})
+
 
 ### 8.4.2 신뢰성 멀티캐스트의 확장성
 
@@ -138,6 +183,11 @@ RPC 실패는 서버를 찾지 못하는 경우, 요청 유실, 요청 수신 �
 ### 8.4.3 원자적 멀티캐스트
 
 가상 재고 복제본에 갱신을 보내던 송신자가 중간에 멈췄다고 하자. 정상 복제본 일부만 갱신을 적용하면 서로 다른 재고를 보여준다. 가상 동기성은 메시지를 보낸 시점의 그룹 **뷰**와 그 뒤의 뷰 변경을 함께 다룬다. 송신자가 전송 도중 실패하면 이전 뷰의 생존 구성원 모두가 메시지를 전달하거나 모두 전달하지 않도록 한다. 뷰 전환 전 미완료 메시지를 전달·정리하고 새 뷰를 설치하는 방식으로 경계를 만든다.
+
+![그룹 뷰 변화와 가상 동기 멀티캐스트]({{ "/assets/images/ds/ds4-book-fig-08-27.webp" | relative_url }}){: width="1600" height="588" loading="lazy" decoding="async" }
+
+*그림 8.27. 그룹 뷰 변화와 가상 동기 멀티캐스트. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 524. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-27.webp" | relative_url }})
+
 
 전체 전달 여부와 전달 순서는 별개다. FIFO는 같은 송신자의 순서를, 인과 순서는 원인과 결과의 순서를 지킨다. 전체 순서는 모든 구성원이 공통 메시지를 같은 순서로 전달하게 한다. 교재의 원자적 멀티캐스트는 가상 동기성에 전체 순서 전달을 더한 것으로, FIFO나 인과 순서를 추가로 요구할 수도 있다. 상태 기계 복제에 필요한 것은 메시지를 모두 받는 것뿐 아니라 명령의 적용 순서가 맞는 것이다.[^atomic]
 
@@ -151,9 +201,23 @@ RPC 실패는 서버를 찾지 못하는 경우, 요청 유실, 요청 수신 �
 
 **2단계 커밋(2PC)**은 먼저 모든 참여자에게 준비 가능 여부를 묻는다. 각 참여자는 로컬 변경을 나중에 확정할 수 있도록 준비 상태를 지속 저장하고 찬성 또는 취소를 응답한다. 모두 찬성하면 조정자가 커밋을 결정해 기록하고 알린다. 하나라도 반대하거나 준비 응답이 제때 모이지 않으면 조정자는 취소를 결정한다. 참여자는 최종 결정을 받아 자신의 작업에 적용한다.
 
+![2PC에서 조정자와 참여자의 상태 전이 (a)]({{ "/assets/images/ds/ds4-book-fig-08-32-a.webp" | relative_url }}){: width="1308" height="658" loading="lazy" decoding="async" }
+
+![2PC에서 조정자와 참여자의 상태 전이 (b)]({{ "/assets/images/ds/ds4-book-fig-08-32-b.webp" | relative_url }}){: width="1483" height="725" loading="lazy" decoding="async" }
+
+*그림 8.32. 2PC에서 조정자와 참여자의 상태 전이. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 530. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-32-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-32-b.webp" | relative_url }})
+
+
 문제는 찬성한 참여자가 최종 결정을 받기 전에 조정자가 중단되는 경우다. 다른 참여자가 이미 커밋했을 수 있으므로 준비 상태의 참여자는 타임아웃만으로 취소해서는 안 된다. 다른 참여자가 알고 있는 최종 결정을 확인할 수 있지만, 모두가 준비 상태이고 결정을 아는 노드에 접근할 수 없다면 조정자 복구를 기다려야 한다. 이때 잠금 등 자원이 오래 묶일 수 있다.
 
 3단계 커밋(3PC)은 최종 커밋 전에 별도 사전 커밋 상태를 추가해 상태 간의 불확실성을 줄인다. 교재가 설명하는 비차단성은 실패 탐지와 통신에 관한 가정 아래의 결과다. 임의의 네트워크 분할과 무한 지연에서도 항상 안전하게 진행한다는 뜻은 아니다. 추가 단계는 메시지와 상태 관리 비용도 늘린다.[^commit]
+
+![3PC에서 조정자와 참여자의 상태 전이 (a)]({{ "/assets/images/ds/ds4-book-fig-08-36-a.webp" | relative_url }}){: width="1425" height="967" loading="lazy" decoding="async" }
+
+![3PC에서 조정자와 참여자의 상태 전이 (b)]({{ "/assets/images/ds/ds4-book-fig-08-36-b.webp" | relative_url }}){: width="1600" height="1022" loading="lazy" decoding="async" }
+
+*그림 8.36. 3PC에서 조정자와 참여자의 상태 전이. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 534. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-08-36-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-08-36-b.webp" | relative_url }})
+
 
 ## 8.6 복구
 
@@ -167,7 +231,17 @@ RPC 실패는 서버를 찾지 못하는 경우, 요청 유실, 요청 수신 �
 
 프로세스마다 가장 최근의 체크포인트를 고르는 것만으로는 일관된 전체 상태가 되지 않는다. 예를 들어 수신자의 저장 상태에는 메시지 수신이 들어 있는데 송신자의 복원 상태에는 그 메시지를 보낸 기록이 없을 수 있다. 일관된 복구선은 이런 인과관계를 위반하지 않는 로컬 체크포인트의 조합이다.
 
+![체크포인트와 복구선]({{ "/assets/images/ds/ds4-book-fig-08-37.webp" | relative_url }}){: width="1600" height="538" loading="lazy" decoding="async" }
+
+*그림 8.37. 체크포인트와 복구선. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 538. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-37.webp" | relative_url }})
+
+
 조정 체크포인팅은 프로세스들이 함께 저장 시점을 맞추므로 일관된 복구선을 만들기 쉽지만 조정과 저장 중 대기 비용이 있다. 독립 체크포인팅은 각자가 저장할 수 있지만 의존성을 추적해야 한다. 한 노드의 롤백이 다른 노드의 롤백을 유발하고 다시 앞의 노드를 되돌리는 **도미노 효과**가 발생하면 아주 오래된 상태까지 돌아갈 수 있다. 필요한 로그나 전송 중 메시지의 상태도 복구 방법에 포함해야 한다.[^recovery]
+
+![연쇄적인 롤백이 일으키는 도미노 효과]({{ "/assets/images/ds/ds4-book-fig-08-38.webp" | relative_url }}){: width="1600" height="392" loading="lazy" decoding="async" }
+
+*그림 8.38. 연쇄적인 롤백이 일으키는 도미노 효과. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 540. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-08-38.webp" | relative_url }})
+
 
 ### 8.6.3 메시지 로깅
 

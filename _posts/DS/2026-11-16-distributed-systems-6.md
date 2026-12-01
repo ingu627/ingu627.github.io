@@ -58,9 +58,21 @@ last_modified_at: 2026-11-30
 
 홈 기반 방식은 비교적 안정적인 홈에 현재 위치를 등록한다. 예를 들어 Mobile IP의 홈 에이전트는 이동 호스트가 등록한 임시 주소를 알고 패킷을 그 주소로 터널링할 수 있다. 클라이언트는 기존 주소를 계속 사용할 수 있지만, 먼저 홈을 거치면 실제 상대가 가까워도 우회 지연이 생길 수 있다. 홈 장애는 위치 조회 자체를 막으므로 복제와 복구가 중요하다. 홈의 위치를 별도 이름 서비스에 등록해 홈 자체의 이전을 허용할 수도 있다.
 
+![이동 단말의 위치를 홈 에이전트에 등록하고 패킷을 임시 주소로 전달하는 Mobile IP]({{ "/assets/images/ds/ds4-book-fig-06-01.webp" | relative_url }}){: width="1600" height="938" loading="lazy" decoding="async" }
+
+*그림 6.1. 이동 단말의 위치를 홈 에이전트에 등록하고 패킷을 임시 주소로 전달하는 Mobile IP. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 332. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-01.webp" | relative_url }})
+
+
 ### 6.2.3 분산 해시 테이블
 
 **분산 해시 테이블(DHT)**은 키의 담당 노드를 여러 참여자에게 분산한다. Chord는 노드 ID와 데이터 키를 원형 ID 공간에 배치한다. 어떤 키의 담당자는 그 키 이상인 첫 노드이며, 끝을 넘으면 원의 처음으로 돌아간다.
+
+![Chord 링에서 노드 1이 키 26을, 노드 28이 키 12를 조회하는 교재 예]({{ "/assets/images/ds/ds4-book-fig-06-02.webp" | relative_url }}){: width="1600" height="1632" loading="lazy" decoding="async" }
+
+*그림 6.2. Chord 링에서 노드 1이 키 26을, 노드 28이 키 12를 조회하는 교재 예. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 334. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-02.webp" | relative_url }})
+
+교재 그림은 본문의 예시와 다른 노드와 키를 사용한다.
+
 
 가령 0~15의 원에 노드 2, 7, 13이 있다면 키 9의 담당자는 13이고, 키 15의 담당자는 원을 돌아 2다. 매번 다음 노드로만 이동하면 노드 수가 늘수록 경로가 길어진다. Chord는 각 노드가 지수적으로 떨어진 위치의 후속 노드들을 **핑거 테이블**에 두어 키를 지나치지 않는 가까운 방향으로 요청을 전달한다. 정상적으로 유지되는 조건에서 조회 단계는 보통 노드 수에 대해 로그 수준으로 증가한다.
 
@@ -69,6 +81,11 @@ last_modified_at: 2026-11-30
 ### 6.2.4 계층적 위치 서비스
 
 평면 식별자를 쓰면서 위치 정보는 지리적 또는 네트워크 도메인의 트리로 관리할 수도 있다. 말단 디렉터리는 실제 주소를 보유하고 상위 디렉터리는 해당 엔터티가 있는 하위 도메인을 가리킨다. 복제본이 여러 도메인에 있으면 분기점에 여러 포인터가 생긴다.
+
+![계층형 위치 서비스의 디렉터리 트리]({{ "/assets/images/ds/ds4-book-fig-06-05.webp" | relative_url }}){: width="1600" height="661" loading="lazy" decoding="async" }
+
+*그림 6.5. 계층형 위치 서비스의 디렉터리 트리. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 339. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-05.webp" | relative_url }})
+
 
 조회는 클라이언트의 말단 도메인부터 시작해 기록을 발견할 때까지 위로 올라간다. 기록을 발견하면 포인터를 따라 내려가 주소를 얻는다. 가까운 대상은 상위까지 올라가지 않아도 되는 것이 장점이다. 새 위치를 추가하거나 제거할 때는 관련 포인터도 갱신해야 한다. 논리적으로 최상위에 모든 식별자가 있다는 사실이 반드시 단일 물리 서버가 모든 요청을 처리한다는 뜻은 아니다. 식별자별로 책임을 분할할 수 있지만, 갱신과 장애 복구의 비용은 남는다.
 
@@ -92,6 +109,11 @@ last_modified_at: 2026-11-30
 
 경로를 해석하려면 먼저 **어디서 시작할지** 알아야 한다. 이를 클로저 메커니즘이라고 한다. 로컬 파일 경로의 루트, 현재 작업 디렉터리, DNS 해석기가 알고 있는 초기 서버 정보가 각각 출발점을 제공하는 사례다. 이후 해석기는 경로 구성 요소를 하나씩 조회하며 다음 노드로 이동한다.
 
+![심볼릭 링크를 사용한 이름 해석]({{ "/assets/images/ds/ds4-book-fig-06-12.webp" | relative_url }}){: width="1600" height="830" loading="lazy" decoding="async" }
+
+*그림 6.12. 심볼릭 링크를 사용한 이름 해석. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 349. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-12.webp" | relative_url }})
+
+
 별칭을 구현하는 방식도 다르다. 하드 링크는 여러 디렉터리 항목이 같은 파일 노드를 가리키게 한다. 심볼릭 링크는 다른 경로를 저장하므로 해석기가 그 경로를 다시 해석한다. 따라서 대상이 없어지면 심볼릭 링크는 끊어질 수 있다.
 
 마운트는 다른 이름 공간을 로컬 경로에 연결한다. 가상의 `/shared`에서 원격 파일을 읽을 때 사용자는 하나의 경로를 보지만, 실제로는 원격 프로토콜, 서버 위치, 서버 측 시작 디렉터리를 알아야 한다. 네트워크나 원격 서버가 고장 나면 위치 투명성이 장애까지 없애 주지는 않는다.
@@ -101,6 +123,16 @@ last_modified_at: 2026-11-30
 큰 이름 공간은 여러 이름 서버에 나누어 저장한다. 책은 안정적인 상위의 전역 계층, 조직 단위의 관리 계층, 자주 바뀌는 하위 운영 계층을 구분한다. 상위 정보는 변경이 드물어 복제와 캐시에 유리하지만, 오래된 캐시 때문에 변경이 즉시 반영되지 않을 수 있다. 하위 정보는 변경이 잦아 최신성과 빠른 갱신이 중요하다.
 
 반복 해석에서는 해석기가 서버로부터 다음 서버를 안내받고 직접 찾아간다. 재귀 해석에서는 요청받은 서버가 다음 서버에 질의하고 최종 결과를 반환한다. 재귀 해석은 중간 결과의 공유와 캐시에 유리할 수 있지만 서버의 작업 부담도 커진다. 실제 DNS에서는 클라이언트가 재귀 리졸버에 묻고, 리졸버는 권한 서버들을 반복적으로 질의하는 조합이 흔하다. 두 방식을 전체 시스템에서 하나만 선택해야 하는 것은 아니다.
+
+![반복적 이름 해석에서 클라이언트와 이름 서버의 요청]({{ "/assets/images/ds/ds4-book-fig-06-16.webp" | relative_url }}){: width="1600" height="862" loading="lazy" decoding="async" }
+
+*그림 6.16. 반복적 이름 해석에서 클라이언트와 이름 서버의 요청. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 356. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-16.webp" | relative_url }})
+
+
+![재귀적 이름 해석에서 이름 서버 간 요청]({{ "/assets/images/ds/ds4-book-fig-06-17.webp" | relative_url }}){: width="1600" height="819" loading="lazy" decoding="async" }
+
+*그림 6.17. 재귀적 이름 해석에서 이름 서버 간 요청. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 357. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-17.webp" | relative_url }})
+
 
 ### 6.3.4 DNS: 계층과 위임
 
@@ -122,6 +154,11 @@ DNS 이름은 점으로 구분한 레이블의 계층이다. 가상의 `catalog.
 
 NFS에서는 서버가 디렉터리를 내보내고 클라이언트가 이를 자기 이름 공간에 마운트한다. 같은 원격 파일을 한 클라이언트는 `/work/report`로, 다른 클라이언트는 `/shared/report`로 볼 수 있다. 따라서 한 사용자의 로컬 경로를 그대로 전달해도 다른 사용자가 같은 파일에 도달한다는 보장은 없다. 공통 마운트 규약은 공유를 쉽게 하지만 모든 클라이언트가 그 규약을 따라야 한다.[^nfs]
 
+![원격 NFS 파일 시스템을 로컬 이름 공간에 마운트하는 구조]({{ "/assets/images/ds/ds4-book-fig-06-25.webp" | relative_url }}){: width="1600" height="758" loading="lazy" decoding="async" }
+
+*그림 6.25. 원격 NFS 파일 시스템을 로컬 이름 공간에 마운트하는 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 370. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-06-25.webp" | relative_url }})
+
+
 NFS 파일 핸들은 파일 이름과 별개인 불투명한 참조다. 클라이언트는 서버가 만든 핸들의 내부 구조를 가정하지 않는다. 안정적인 핸들을 사용하면 매번 경로를 다시 풀지 않고 파일에 접근할 수 있다. 삭제된 파일의 핸들을 다른 파일에 재사용하면 오래된 참조가 엉뚱한 대상을 가리킬 위험이 있다. 서버가 내보내는 이름 공간과 버전별 핸들 수명·마운트 동작은 구현 조건을 살펴야 한다.
 
 NFSv4에서는 서버가 제공하는 루트 핸들을 출발점으로 삼고 서버 측 마운트 경계를 넘는 조회를 지원한다. 필요한 원격 디렉터리만 처음 접근할 때 마운트하는 자동 마운트도 가능하다. 전체를 미리 마운트하는 부담은 줄지만, 첫 접근은 원격 서버와 이름 서비스의 가용성에 의존한다.
@@ -140,11 +177,25 @@ NFSv4에서는 서버가 제공하는 루트 핸들을 출발점으로 삼고 �
 
 LDAP 디렉터리의 엔트리는 속성과 값의 모음이며, 일부 속성은 여러 값을 가질 수 있다. 상대 식별 이름(RDN)을 경로로 결합한 구별 이름(DN)은 디렉터리 정보 트리에서 엔트리를 찾는다. 예를 들어 `cn=api,ou=services,dc=example,dc=com`은 특정 트리의 경로다. 이름으로 한 엔트리를 읽는 작업과, 조직 하위에서 `역할=검색`인 모든 엔트리를 찾는 작업은 다르다.
 
+![LDAP 디렉터리 정보 트리와 상대 구별 이름에 따른 두 엔트리 (a)]({{ "/assets/images/ds/ds4-book-fig-06-30-a.webp" | relative_url }}){: width="1600" height="757" loading="lazy" decoding="async" }
+
+![LDAP 디렉터리 정보 트리와 상대 구별 이름에 따른 두 엔트리 (b)]({{ "/assets/images/ds/ds4-book-fig-06-30-b.webp" | relative_url }}){: width="1600" height="397" loading="lazy" decoding="async" }
+
+*그림 6.30. LDAP 디렉터리 정보 트리와 상대 구별 이름에 따른 두 엔트리. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 378. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-06-30-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-06-30-b.webp" | relative_url }})
+
+
 검색 범위가 여러 하위 트리나 서버에 걸치면 각 부분의 결과를 합쳐야 한다. 조직 전체 색인은 탐색 범위를 줄이지만 색인의 최신성과 관리 비용이 과제다. DNS의 SRV 레코드로 디렉터리 서비스를 찾는 구성처럼, 구조적 이름과 속성 검색은 서로 대체하기보다 함께 쓰일 수 있다.
 
 ### 6.4.3 탈중앙화된 검색
 
 분산 색인의 한 방법은 `(속성, 값)`에 해당하는 엔터티 키 목록을 담당 서버에 저장하는 것이다. `지역=서울` 목록과 `역할=검색` 목록을 각각 조회해 교집합을 구하면 두 조건을 만족하는 대상을 찾는다. 흔한 값의 목록이 매우 크면 네트워크 전송과 교집합 계산이 비싸다. 해시 기반의 단순 정확값 색인은 가격 구간 같은 범위 검색에도 곧바로 맞지 않는다.
+
+![힐베르트 곡선의 1차와 4차 공간 채우기 경로 비교 (a)]({{ "/assets/images/ds/ds4-book-fig-06-31-a.webp" | relative_url }}){: width="1208" height="1225" loading="lazy" decoding="async" }
+
+![힐베르트 곡선의 1차와 4차 공간 채우기 경로 비교 (b)]({{ "/assets/images/ds/ds4-book-fig-06-31-b.webp" | relative_url }}){: width="1258" height="1217" loading="lazy" decoding="async" }
+
+*그림 6.31. 힐베르트 곡선의 1차와 4차 공간 채우기 경로 비교. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 382. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-06-31-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-06-31-b.webp" | relative_url }})
+
 
 다른 접근은 속성들을 다차원 좌표로 보고 힐베르트 곡선 같은 공간 채움 곡선으로 1차원 색인에 대응시키는 것이다. 범위 질의가 만나는 곡선 구간들을 찾아 담당 서버에 질의한다. 곡선상 가까운 점은 원래 공간에서도 가깝도록 설계하지만, 원래 공간에서 가까운 모든 점이 곡선상 가까운 것은 아니다. 여러 구간의 후보를 모아 실제 조건을 다시 확인해야 하며, 인기 있는 영역의 부하 편중도 남는다. 속성별 값 범위를 서버에 나누는 대안은 범위 검색을 돕지만 여러 색인의 갱신과 핫스폿을 관리해야 한다.
 
@@ -165,6 +216,13 @@ LDAP 디렉터리의 엔트리는 속성과 값의 모음이며, 일부 속성�
 ### 6.5.2 라우팅
 
 NDN 라우터는 이름에 따라 Interest를 처리한다. 먼저 **콘텐츠 저장소**에 데이터가 있으면 캐시에서 반환할 수 있다. 없다면 **대기 Interest 테이블(PIT)**에 요청 이름과 들어온 인터페이스를 기록하고, **전달 정보 베이스(FIB)**와 전달 정책을 이용해 다음 경로로 보낸다. 응답 데이터가 돌아오면 PIT를 확인해 요청이 들어온 쪽으로 보내고, 원한다면 캐시에도 저장한다. 대기 요청이 이미 없어졌다면 데이터를 버릴 수 있다.
+
+![NDN 라우터에서 요청을 전달하고 데이터를 반환하는 구조 (a)]({{ "/assets/images/ds/ds4-book-fig-06-33-a.webp" | relative_url }}){: width="1600" height="535" loading="lazy" decoding="async" }
+
+![NDN 라우터에서 요청을 전달하고 데이터를 반환하는 구조 (b)]({{ "/assets/images/ds/ds4-book-fig-06-33-b.webp" | relative_url }}){: width="1600" height="487" loading="lazy" decoding="async" }
+
+*그림 6.33. NDN 라우터에서 요청을 전달하고 데이터를 반환하는 구조. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 388. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-06-33-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-06-33-b.webp" | relative_url }})
+
 
 이름 접두어를 묶어 경로를 광고하면 모든 콘텐츠의 전체 이름을 전역 라우팅 테이블에 각각 넣지 않아도 된다. 그렇다고 라우팅 규모 문제가 사라지는 것은 아니다. 접두어 설계, 캐시 교체, 대기 요청 상태의 크기와 장애 시 전달 경로가 운영 과제로 남는다.
 

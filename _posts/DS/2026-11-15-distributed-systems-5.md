@@ -42,6 +42,11 @@ last_modified_at: 2026-11-30
 
 서버 A가 파일을 수정한 직후 서버 B가 이를 빌드한다고 가정하자. A의 시계가 뒤처져 있으면 수정 시각이 빌드 결과보다 과거로 기록될 수 있다. 수정 여부를 타임스탬프로만 판단하는 도구는 실제 변경을 놓친다.
 
+![실제 시간과 로컬 시계의 진행 속도 차이]({{ "/assets/images/ds/ds4-book-fig-05-04.webp" | relative_url }}){: width="1533" height="1050" loading="lazy" decoding="async" }
+
+*그림 5.4. 실제 시간과 로컬 시계의 진행 속도 차이. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 255. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-05-04.webp" | relative_url }})
+
+
 각 컴퓨터의 발진기 주파수는 조금씩 다르다. **시계 드리프트**는 기준 시간에 대한 시계의 진행 속도 차이고, **시계 편차**는 두 시계가 현재 표시하는 값의 차이다. 내부 동기화는 시스템 안의 시계들을 서로 가깝게 유지한다. 외부 동기화는 UTC 같은 기준에 가깝게 유지한다. 모든 시계가 같은 잘못된 시각을 표시한다면 내부 동기화가 좋아도 외부 정확도는 나쁠 수 있다.[^clock]
 
 ### 5.1.2 시계 동기화 알고리즘
@@ -58,6 +63,13 @@ last_modified_at: 2026-11-30
 
 주문이 접수된 후 그 결과를 받은 서비스가 알림을 발행한다면, 벽시계가 달라도 접수가 알림에 선행한다. 같은 프로세스의 실행 순서, 메시지 송신과 수신, 그리고 이 관계의 추이적 연결을 합쳐 **happens-before**라 부른다. 경로가 없는 두 사건은 이 모델에서 동시적이며 실제로 같은 순간에 발생했다는 뜻은 아니다.[^logical]
 
+![사건과 메시지에 부여한 Lamport 논리 시각 (a)]({{ "/assets/images/ds/ds4-book-fig-05-07-a.webp" | relative_url }}){: width="1033" height="1075" loading="lazy" decoding="async" }
+
+![사건과 메시지에 부여한 Lamport 논리 시각 (b)]({{ "/assets/images/ds/ds4-book-fig-05-07-b.webp" | relative_url }}){: width="1033" height="1075" loading="lazy" decoding="async" }
+
+*그림 5.7. 사건과 메시지에 부여한 Lamport 논리 시각. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 261. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-05-07-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-05-07-b.webp" | relative_url }})
+
+
 [![주문 접수가 알림을 유발하지만 독립 통계 기록과는 순서를 알 수 없는 인과 관계](/assets/images/ds/ds4-ch05-causal.webp)](/assets/images/ds/ds4-ch05-causal.webp "원본 도식 열기")
 
 *직접 구성한 개념도. 참고: 교재 5.2절, 인쇄 260~271쪽.*
@@ -69,6 +81,13 @@ last_modified_at: 2026-11-30
 ### 5.2.2 벡터 시계
 
 벡터 시계는 각 프로세스에 대한 카운터를 배열로 유지한다. 로컬 사건마다 자기 항목을 올리고, 메시지를 받으면 각 항목의 최댓값으로 지식을 합친 뒤 수신 사건을 기록한다. 두 벡터에서 모든 항목이 작거나 같고 하나 이상이 작다면 전자가 후자에 인과적으로 선행한다. 양쪽에 서로 더 큰 항목이 있으면 이 모델에서 두 사건은 비교할 수 없고 동시적이다.
+
+![벡터 시계를 사용해 메시지 교환의 잠재적 인과관계를 나타낸 예 (a)]({{ "/assets/images/ds/ds4-book-fig-05-12-a.webp" | relative_url }}){: width="1600" height="823" loading="lazy" decoding="async" }
+
+![벡터 시계를 사용해 메시지 교환의 잠재적 인과관계를 나타낸 예 (b)]({{ "/assets/images/ds/ds4-book-fig-05-12-b.webp" | relative_url }}){: width="1600" height="823" loading="lazy" decoding="async" }
+
+*그림 5.12. 벡터 시계를 사용해 메시지 교환의 잠재적 인과관계를 나타낸 예. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 269. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-05-12-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-05-12-b.webp" | relative_url }})
+
 
 예를 들어 `(2, 0)`과 `(0, 1)`은 서로 비교할 수 없다. 두 사용자가 독립적으로 편집한 버전이라면 충돌 후보로 다룰 수 있다. 반면 `(2, 0)`은 `(2, 1)`에 선행한다. 벡터는 참여자 수에 비례해 커지고, 시스템 밖의 전화나 사람을 통한 인과관계는 기록하지 못한다. 인과 전달을 구현한다면 선행 메시지가 도착할 때까지 후속 메시지를 보류해야 한다. 서로 독립적인 메시지까지 모든 수신자가 같은 순서로 받을 필요는 없다.[^logical]
 
@@ -82,15 +101,38 @@ last_modified_at: 2026-11-30
 
 중앙 조정자가 요청을 받아 빈 자원이면 허가하고, 사용 중이면 대기열에 넣는다. 사용자가 작업을 마치고 해제하면 조정자가 다음 요청을 허가한다. 단순한 경우 요청·허가·해제 세 메시지로 설명할 수 있고, 도착 순서로 대기열을 처리하면 공정하게 운영하기 쉽다. 대신 조정자가 병목이거나 고장 지점이 된다. 응답이 없다는 사실만으로 대기 중인지 조정자가 죽었는지 알 수 없다.
 
+![중앙 조정자를 이용한 상호 배제 (a)]({{ "/assets/images/ds/ds4-book-fig-05-14-a.webp" | relative_url }}){: width="883" height="617" loading="lazy" decoding="async" }
+
+![중앙 조정자를 이용한 상호 배제 (b)]({{ "/assets/images/ds/ds4-book-fig-05-14-b.webp" | relative_url }}){: width="725" height="617" loading="lazy" decoding="async" }
+
+![중앙 조정자를 이용한 상호 배제 (c)]({{ "/assets/images/ds/ds4-book-fig-05-14-c.webp" | relative_url }}){: width="600" height="617" loading="lazy" decoding="async" }
+
+*그림 5.14. 중앙 조정자를 이용한 상호 배제. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 273. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-05-14-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-05-14-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-05-14-c.webp" | relative_url }})
+
+
 ### 5.3.3 분산 알고리즘
 
 Ricart–Agrawala 방식에서는 요청자가 논리 시각과 ID를 담아 나머지 모두에게 권한을 요청한다. 수신자가 이미 임계 구역에 있거나 자신의 요청이 더 앞서면 응답을 미루고, 그렇지 않으면 바로 허가한다. 요청자는 모든 허가를 받은 뒤 진입한다. N개 프로세스라면 정상적인 한 진입에 요청과 응답이 각각 N−1개 필요하다.
+
+![분산 요청과 응답을 이용한 상호 배제 (a)]({{ "/assets/images/ds/ds4-book-fig-05-15-a.webp" | relative_url }}){: width="658" height="817" loading="lazy" decoding="async" }
+
+![분산 요청과 응답을 이용한 상호 배제 (b)]({{ "/assets/images/ds/ds4-book-fig-05-15-b.webp" | relative_url }}){: width="592" height="817" loading="lazy" decoding="async" }
+
+![분산 요청과 응답을 이용한 상호 배제 (c)]({{ "/assets/images/ds/ds4-book-fig-05-15-c.webp" | relative_url }}){: width="933" height="817" loading="lazy" decoding="async" }
+
+*그림 5.15. 분산 요청과 응답을 이용한 상호 배제. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 275. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-05-15-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-05-15-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-05-15-c.webp" | relative_url }})
+
 
 중앙 조정자가 없지만 한 참여자의 응답이 없으면 전체가 기다릴 수 있다. 구성원 목록과 고장 판단도 별도로 관리해야 한다. 느린 노드를 실패로 오인하고 임의로 제외하면 안전성이 깨질 수 있다.
 
 ### 5.3.4 토큰 링 알고리즘
 
 프로세스를 논리적인 링으로 연결하고 유일한 토큰을 순서대로 전달한다. 토큰 소유자만 임계 구역에 들어가며 끝나면 다음 노드로 넘긴다. 링이 정상이고 각 작업이 끝난다는 조건에서는 차례가 돌아온다. 토큰 소유자가 고장 나면 토큰이 없어질 수 있다. 단순히 오래 못 봤다는 이유로 새 토큰을 만들면 기존 토큰도 살아 있어 두 소유자가 생길 수 있다.
+
+![링에서 토큰을 전달하는 상호 배제]({{ "/assets/images/ds/ds4-book-fig-05-16.webp" | relative_url }}){: width="1433" height="450" loading="lazy" decoding="async" }
+
+*그림 5.16. 링에서 토큰을 전달하는 상호 배제. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 276. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-05-16.webp" | relative_url }})
+
 
 ### 5.3.5 탈중앙 투표 알고리즘
 
@@ -108,9 +150,31 @@ ZooKeeper의 이름 공간에 락을 나타내는 노드를 만들되 이미 존
 
 가상의 작업자 3, 5, 7 가운데 리더 7이 응답하지 않는다고 하자. 3은 자기보다 번호가 큰 노드에 선거 메시지를 보낸다. 5가 응답하면 3은 물러나고 5가 더 큰 번호에 선거를 시작한다. 상위 노드가 응답하지 않으면 5가 자신을 리더로 알린다. 7이 복구하면 다시 선거에 참여해 우선권을 가질 수 있다. 이는 구성원 식별과 통신 및 장애 감지에 대한 가정이 필요한 알고리즘이다. 지연과 장애를 구별할 수 없는 네트워크에서 타임아웃만으로 유일 리더를 항상 보장하지는 않는다.[^election]
 
+![Bully 알고리즘의 선출 메시지 교환 (a)]({{ "/assets/images/ds/ds4-book-fig-05-20-a.webp" | relative_url }}){: width="883" height="883" loading="lazy" decoding="async" }
+
+![Bully 알고리즘의 선출 메시지 교환 (b)]({{ "/assets/images/ds/ds4-book-fig-05-20-b.webp" | relative_url }}){: width="883" height="883" loading="lazy" decoding="async" }
+
+![Bully 알고리즘의 선출 메시지 교환 (c)]({{ "/assets/images/ds/ds4-book-fig-05-20-c.webp" | relative_url }}){: width="1000" height="875" loading="lazy" decoding="async" }
+
+![Bully 알고리즘의 선출 메시지 교환 (d)]({{ "/assets/images/ds/ds4-book-fig-05-20-d.webp" | relative_url }}){: width="892" height="883" loading="lazy" decoding="async" }
+
+![Bully 알고리즘의 선출 메시지 교환 (e)]({{ "/assets/images/ds/ds4-book-fig-05-20-e.webp" | relative_url }}){: width="883" height="883" loading="lazy" decoding="async" }
+
+*그림 5.20. Bully 알고리즘의 선출 메시지 교환. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 284. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기 (a)]({{ "/assets/images/ds/ds4-book-fig-05-20-a.webp" | relative_url }}) · [그림 크게 보기 (b)]({{ "/assets/images/ds/ds4-book-fig-05-20-b.webp" | relative_url }}) · [그림 크게 보기 (c)]({{ "/assets/images/ds/ds4-book-fig-05-20-c.webp" | relative_url }}) · [그림 크게 보기 (d)]({{ "/assets/images/ds/ds4-book-fig-05-20-d.webp" | relative_url }}) · [그림 크게 보기 (e)]({{ "/assets/images/ds/ds4-book-fig-05-20-e.webp" | relative_url }})
+
+교재 그림은 본문의 예시와 다른 작업자 번호를 사용한다.
+
+
 ### 5.4.2 링 알고리즘
 
 선거를 시작한 노드가 자신의 ID를 메시지에 담아 링으로 보내고, 각 노드는 ID를 추가한다. 메시지가 출발점으로 돌아오면 가장 큰 ID를 선택하고 결과를 한 바퀴 더 돌려 알린다. 여러 선거가 동시에 일어나면 메시지가 중복될 수 있다. 링의 연결이 끊기거나 구성원에 대한 관점이 다르면 실패 노드를 건너뛰는 절차와 구성원 변경 처리가 필요하다.
+
+![링 선출 알고리즘의 메시지 전달]({{ "/assets/images/ds/ds4-book-fig-05-21.webp" | relative_url }}){: width="1600" height="678" loading="lazy" decoding="async" }
+
+*그림 5.21. 링 선출 알고리즘의 메시지 전달. 출처: Maarten van Steen · Andrew S. Tanenbaum, [Distributed Systems 4판](https://www.distributed-systems.net/index.php/books/ds4/), 4.01, p. 286. [저자 제공 4.03 도판](https://www.distributed-systems.net/my-data/DS4/figs-and-code.zip)을 WebP로 변환·크기 조정.* [그림 크게 보기]({{ "/assets/images/ds/ds4-book-fig-05-21.webp" | relative_url }})
+
+교재 그림은 본문의 시나리오와 구분되는 별도 예시다.
+
 
 ### 5.4.3 ZooKeeper의 리더 선출
 
