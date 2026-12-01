@@ -173,6 +173,8 @@ PoC는 실험이라는 이유로 품질을 무시하지 않는다. 책은 임시
 
 기술적 폭은 더 많은 선택지를 보여주고, 적절한 깊이와 실습은 그 선택지를 현실에서 검증하게 한다. 최종 판단은 제품의 실제 기능, 팀의 역량, 보안 요구와 운영 환경을 확인한 뒤 내려야 한다.
 
+다음 글: [3장 모듈성](/sw/fundamentals-of-software-architecture-3/)
+
 ## References
 
 [^scope]: Mark Richards, Neal Ford, [*Fundamentals of Software Architecture: A Modern Engineering Approach*, 2nd Edition](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/), O’Reilly, 2025, 2장, 인쇄 17–36쪽.
