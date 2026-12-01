@@ -154,6 +154,8 @@ last_modified_at: 2026-12-02
 
 결국 그림의 가치는 공들인 시간이나 사용한 도구가 아니라 전달한 이해에 있다. 전체 맥락을 먼저 보여주고, 관점에 필요한 정보만 더하며, 표기의 의미를 공개한다. 설계가 바뀌면 그림도 바꿀 준비가 되어 있어야 한다.
 
+다음 글: [24장 팀의 효과적인 협업](/sw/fundamentals-of-software-architecture-24/)
+
 ## References
 
 - Mark Richards and Neal Ford, [*Fundamentals of Software Architecture*, 2nd Edition](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/), O’Reilly, 2025, Chapter 23, 인쇄 423–431쪽.
