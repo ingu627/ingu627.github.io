@@ -58,6 +58,10 @@ last_modified_at: 2026-12-01
 
 프로토콜은 통신 규칙을 계층으로 나눠 복잡성을 관리한다. 송신 측에서는 상위 계층의 데이터에 하위 계층이 필요한 헤더를 붙이고, 수신 측에서는 해당 정보를 읽어 각 계층으로 전달한다. OSI 모델은 물리·데이터 링크·네트워크·전송·세션·표현·응용의 일곱 계층으로 이를 설명한다. 인터넷에서 널리 쓰이는 TCP/IP 모델은 같은 기능을 다른 계층 구분으로 묶는다. 이 모델은 설명 도구이지 모든 구현이 일곱 개의 독립 모듈을 가진다는 뜻은 아니다.
 
+![네트워크 계층을 지날 때 메시지에 헤더가 추가되는 과정]({{ "/assets/images/OS/os10-fig-19-7.webp" | relative_url }}){: width="381" height="573" loading="lazy" decoding="async" }
+
+*그림 19.7. 네트워크 계층을 지날 때 메시지에 헤더가 추가되는 과정. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 744 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-19-7.webp" | relative_url }})
+
 ![OSI 7계층의 역할이 TCP/IP 스택의 어느 계층에 대응하는지 비교]({{ "/assets/images/OS/os10-fig-19-8.webp" | relative_url }}){: width="705" height="681" loading="lazy" decoding="async" }
 
 *그림 19.8. OSI와 TCP/IP 프로토콜 계층. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 744 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-19-8.webp" | relative_url }})
@@ -74,7 +78,15 @@ last_modified_at: 2026-12-01
 
 **사용자 데이터그램 프로토콜(user datagram protocol, UDP)**은 연결 설정 없이 데이터그램을 보낸다. 유실이나 순서 변경을 전송 계층에서 복구해 주지 않으므로, 필요한 경우 응용 프로그램이 처리해야 한다. 반대로 지연된 데이터보다 새 데이터가 중요한 응용에서는 모든 유실을 복구하지 않는 선택도 가능하다.[^6]
 
+![UDP 전송에서 데이터그램이 유실되는 교재의 예시]({{ "/assets/images/OS/os10-fig-19-10.webp" | relative_url }}){: width="695" height="358" loading="lazy" decoding="async" }
+
+*그림 19.10. UDP 전송에서 데이터그램이 유실되는 교재의 예시. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 747 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-19-10.webp" | relative_url }})
+
 **전송 제어 프로토콜(transmission control protocol, TCP)**은 연결을 설정하고 순서가 있는 바이트 스트림을 제공한다. 순서 번호와 확인 응답(ACK), 재전송을 이용해 누락이나 중복을 다룬다. 수신 측의 처리 능력에 맞추는 흐름 제어와 네트워크 혼잡에 대응하는 혼잡 제어도 수행한다. ACK가 반드시 패킷마다 하나씩 오는 것은 아니다.
+
+![TCP 전송에서 패킷 유실 후 재전송되는 교재의 예시]({{ "/assets/images/OS/os10-fig-19-11.webp" | relative_url }}){: width="695" height="813" loading="lazy" decoding="async" }
+
+*그림 19.11. TCP 전송에서 패킷 유실 후 재전송되는 교재의 예시. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 749 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-19-11.webp" | relative_url }})
 
 TCP의 신뢰성은 연결이 끊긴 뒤 서버가 요청을 실제로 처리했는지까지 알려 주지는 않는다. 예를 들어 저장 요청 뒤 응답 전에 연결이 끊기면 요청 미처리와 처리 후 응답 유실을 구별하기 어렵다. 재시도 시 중복 실행을 허용할지 응용의 계약으로 정해야 한다. TCP 자체가 암호화나 상대 인증을 제공하는 것도 아니므로 별도 보안 계층이 필요하다.
 
@@ -111,6 +123,10 @@ TCP의 신뢰성은 연결이 끊긴 뒤 서버가 요청을 실제로 처리했
 ### 클라이언트–서버 모델
 
 단순 모델에서는 파일 서버가 데이터와 메타데이터를 보관하고 클라이언트가 파일 작업을 요청한다. 서버는 요청의 접근 권한을 확인하고 결과를 반환한다. 여러 클라이언트가 같은 파일을 변경한다면 캐시와 서버 복사본의 관계를 정해야 한다. 한 서버에 모든 요청이 집중되면 서버와 네트워크가 병목 또는 단일 장애 지점이 된다.
+
+![분산 파일 시스템에서 클라이언트와 서버가 요청과 응답을 주고받는 구조]({{ "/assets/images/OS/os10-fig-19-12.webp" | relative_url }}){: width="598" height="345" loading="lazy" decoding="async" }
+
+*그림 19.12. 분산 파일 시스템에서 클라이언트와 서버가 요청과 응답을 주고받는 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 758 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-19-12.webp" | relative_url }})
 
 교재의 NFS 예시는 특별히 언급하지 않으면 **NFS 버전 3**을 기준으로 한다. 서버가 클라이언트별 열린 파일 상태를 유지하지 않는 설계는 재시작 후 복구를 단순하게 한다. 클라이언트는 파일 위치 같은 필요한 상태를 관리해 요청을 다시 보낼 수 있다. 재시도 가능한 연산이라도 데이터가 중간에 바뀌면 다시 읽은 값은 달라질 수 있다. 멱등성(idempotence)은 반복 실행이 서버 상태에 미치는 효과의 성질이지 언제나 같은 응답을 보장한다는 뜻이 아니다.
 

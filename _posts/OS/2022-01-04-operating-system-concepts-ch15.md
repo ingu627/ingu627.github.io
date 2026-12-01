@@ -44,11 +44,19 @@ last_modified_at: 2026-12-01
 
 저장 장치는 여러 **파티션(partition)**으로 나눌 수 있다. **볼륨(volume)**은 파일 시스템이 사용할 수 있는 논리적 저장 단위다. 볼륨 관리 방식에 따라 여러 파티션에 걸친 볼륨도 가능하므로 파티션과 볼륨을 언제나 같은 말로 취급하면 안 된다. 한 시스템에는 로컬 파일 시스템뿐 아니라 메모리 기반의 임시 파일 시스템이나 프로세스 정보를 보여 주는 가상 파일 시스템도 공존할 수 있다.[^3]
 
+![저장장치의 파티션과 볼륨 구성]({{ "/assets/images/OS/os10-fig-15-1.webp" | relative_url }}){: width="974" height="483" loading="lazy" decoding="async" }
+
+*그림 15.1. 저장장치의 파티션과 볼륨 구성. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 598 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-15-1.webp" | relative_url }})
+
 파티션이 반드시 파일 시스템을 포함하는 것도 아니다. 파일 시스템 없이 특정 용도로 직접 쓰는 **원시 파티션(raw partition)**은 스왑 공간이나 자체 형식을 관리하는 데이터베이스 등에 쓰일 수 있다. 파일 시스템을 담은 파티션과 달리 일반적인 파일 이름 탐색이 그 위에 바로 제공되는 것은 아니다.
 
 ### 마운트와 부팅
 
 **마운트 지점(mount point)**은 다른 파일 시스템을 기존 디렉터리 구조에 연결하는 위치다. 가상의 볼륨에 `mina/report.txt`가 있고 이를 `/team`에 마운트하면 사용자는 `/team/mina/report.txt`로 접근한다. 같은 내용을 다른 지점에 연결하면 경로 접두어가 달라진다. 이것은 파일을 복사하는 작업이 아니라 경로 탐색의 연결을 만드는 작업이다.[^4]
+
+![마운트하기 전의 기존 파일 시스템과 별도 파일 시스템]({{ "/assets/images/OS/os10-fig-15-3.webp" | relative_url }}){: width="861" height="509" loading="lazy" decoding="async" }
+
+*그림 15.3. 마운트하기 전의 기존 파일 시스템과 별도 파일 시스템. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 600 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-15-3.webp" | relative_url }})
 
 ![/users를 선택하면 다른 볼륨의 루트와 하위 파일을 같은 디렉터리 트리에서 탐색하는 구조]({{ "/assets/images/OS/os10-fig-15-4.webp" | relative_url }}){: width="398" height="435" loading="lazy" decoding="async" }
 
@@ -126,6 +134,10 @@ NFS는 원격 디렉터리를 클라이언트 경로 아래에 연결하는 사�
 
 가상의 서버가 `/shared`를 내보내고 클라이언트가 이를 `/work`에 마운트한다고 하자. 클라이언트의 `/work/design.txt` 접근은 서버의 공유 디렉터리에 있는 파일을 대상으로 한다. 마운트를 요청할 때는 서버와 원격 디렉터리를 지정해야 하지만, 연결 후 응용 프로그램은 로컬 경로 형태를 사용한다.
 
+![NFS 클라이언트와 서버의 원격 파일 시스템 마운트]({{ "/assets/images/OS/os10-fig-15-7.webp" | relative_url }}){: width="669" height="511" loading="lazy" decoding="async" }
+
+*그림 15.7. NFS 클라이언트와 서버의 원격 파일 시스템 마운트. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 611 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-15-7.webp" | relative_url }})
+
 서버의 **내보내기 목록(export list)**은 공유할 파일 시스템과 접근 가능한 클라이언트 등의 정책을 정한다. NFSv3의 마운트 프로토콜에서 서버는 허용된 요청에 파일 핸들을 반환한다. 이 핸들은 서버가 이후 요청의 대상을 식별하는 데 쓰는 값이지 사용자에게 파일 내용을 전달하는 값이 아니다. 파일 권한 검사도 별도로 중요하다.[^12]
 
 마운트는 클라이언트의 이름 공간에 영향을 준다. 교재가 다루는 구성에서는 서버가 자신의 경로에 다른 파일 시스템을 마운트했다고 해서 클라이언트의 원격 마운트에 그 연결이 자동 전이되는 것은 아니다. 클라이언트가 이미 마운트한 위치 아래에 다른 원격 파일 시스템을 추가로 연결하는 연쇄 마운트는 지원 구현과 설정에 따라 가능하다.
@@ -137,6 +149,10 @@ NFS는 원격 디렉터리를 클라이언트 경로 아래에 연결하는 사�
 이미 열린 원격 파일을 읽을 때 흐름은 다음과 같다. 클라이언트의 일반 파일 호출이 VFS에 도착하고, VFS는 원격 파일 시스템 구현을 선택한다. 클라이언트가 RPC를 보내면 서버의 파일 시스템 계층이 실제 파일에 접근하고 결과가 반대 방향으로 돌아온다. 응용 프로그램에는 단순한 읽기처럼 보여도 네트워크 및 서버 오류가 그 사이에 존재한다.
 
 경로 탐색도 단순히 서버에 전체 경로를 한 번 넘기는 일로만 볼 수 없다. 교재의 구현은 마운트 지점을 지난 뒤 이름 구성 요소를 차례로 조회한다. 중간에 클라이언트만 아는 다른 마운트가 있을 수 있기 때문이다. 디렉터리 이름 조회 캐시는 반복 탐색을 줄이지만, 서버의 속성이 달라지면 캐시를 무효화해야 오래된 결과를 계속 사용하지 않는다.[^14]
+
+![클라이언트와 서버의 VFS, NFS 및 RPC 계층을 거치는 원격 파일 접근]({{ "/assets/images/OS/os10-fig-15-8.webp" | relative_url }}){: width="987" height="604" loading="lazy" decoding="async" }
+
+*그림 15.8. 클라이언트와 서버의 VFS, NFS 및 RPC 계층을 거치는 원격 파일 접근. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 614 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-15-8.webp" | relative_url }})
 
 ### 15.8.5 캐시, 쓰기와 동시성
 

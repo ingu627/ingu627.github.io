@@ -39,6 +39,10 @@ last_modified_at: 2026-12-01
 
 키보드에서 문자를 받는 일과 저장장치에서 큰 블록을 읽는 일은 속도와 전송 단위가 다르다. 응용 프로그램마다 이 차이를 직접 구현하면 장치가 바뀔 때마다 프로그램을 고쳐야 한다. 커널 I/O 서브시스템은 공통 서비스를 제공하고, 장치 드라이버가 개별 장치의 차이를 처리한다.[^hardware]
 
+![CPU와 장치 컨트롤러를 연결하는 버스의 구성]({{ "/assets/images/OS/os10-fig-12-1.webp" | relative_url }}){: width="917" height="586" loading="lazy" decoding="async" }
+
+*그림 12.1. CPU와 장치 컨트롤러를 연결하는 버스의 구성. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 491 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-12-1.webp" | relative_url }})
+
 **포트(port)**는 장치가 연결되는 지점이고 **버스(bus)**는 정해진 규약에 따라 여러 구성 요소가 통신하는 경로다. **컨트롤러(controller)**는 포트나 장치를 작동시키는 전자 회로다. 컨트롤러의 구성과 기능은 장치마다 다르며, 일부는 자체 프로세서와 메모리도 갖는다. 드라이버는 소프트웨어이고 컨트롤러는 하드웨어라는 경계를 구분해야 한다.
 
 ### 12.2.1 레지스터와 메모리 매핑 I/O
@@ -57,11 +61,19 @@ CPU는 컨트롤러의 레지스터에 명령과 데이터를 쓰고 상태를 �
 
 **인터럽트(interrupt)** 방식에서는 장치가 준비, 완료 또는 오류 같은 사건을 알린다. CPU는 실행 상태를 보존하고 적절한 인터럽트 처리기로 제어를 넘긴다. 처리기는 원인을 확인하고 필요한 작업과 장치 응답을 수행한 뒤 중단된 실행을 재개할 수 있게 한다.[^interrupt]
 
+![입출력 요청부터 인터럽트 처리까지의 주기]({{ "/assets/images/OS/os10-fig-12-3.webp" | relative_url }}){: width="804" height="793" loading="lazy" decoding="async" }
+
+*그림 12.3. 입출력 요청부터 인터럽트 처리까지의 주기. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 494 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-12-3.webp" | relative_url }})
+
 인터럽트는 기다리는 동안 다른 작업을 수행할 기회를 준다. 그러나 알림마다 상태 저장과 복원, 처리기 실행 등의 비용이 있다. 사건 빈도가 매우 높으면 이 비용이 누적된다. 또한 마스킹 가능한 인터럽트와 우선순위를 다루어야 하며, 처리 순서와 지연은 하드웨어 및 운영체제 설계에 의존한다. 인터럽트가 왔다는 사실만으로 모든 데이터 처리가 응용 프로그램까지 끝났다고 가정해서는 안 된다.
 
 ### 12.2.4 직접 메모리 접근
 
 큰 데이터를 CPU가 레지스터를 통해 한 바이트씩 중계하면 CPU 작업이 많아진다. **직접 메모리 접근(direct memory access, DMA)**에서는 CPU가 컨트롤러에 전송할 메모리 위치, 방향, 크기 등의 정보를 설정한다. 이후 DMA 하드웨어가 장치와 메모리 사이의 전송을 수행하고, 완료나 오류를 알려 준다.[^dma]
+
+![DMA 컨트롤러가 장치와 메모리 사이에서 데이터를 전송하는 흐름]({{ "/assets/images/OS/os10-fig-12-6.webp" | relative_url }}){: width="881" height="751" loading="lazy" decoding="async" }
+
+*그림 12.6. DMA 컨트롤러가 장치와 메모리 사이에서 데이터를 전송하는 흐름. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 499 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-12-6.webp" | relative_url }})
 
 예를 들어 가상의 64 KiB 읽기에서 CPU가 전송마다 1바이트를 중계하는 대신 전송 범위를 설정하면, 데이터 이동 중 다른 작업을 실행할 기회가 생긴다. 실제로는 버스와 메모리 대역폭이 공유되고, 버퍼가 전송 중 안전하게 유지되어야 한다. DMA는 설정과 완료 처리의 비용을 없애지 않으며, 언제나 작은 전송에도 유리하다는 보장은 없다. 장치가 접근하는 메모리와 CPU 캐시의 일관성도 플랫폼의 규약에 맞춰 처리해야 한다.
 
@@ -134,6 +146,10 @@ I/O 보호는 한 프로그램이 다른 프로그램의 데이터나 장치를 
 ## 12.6 STREAMS: 처리 단계를 조립하기
 
 교재의 **STREAMS**는 UNIX System V에서 사용한 역사적 I/O 프레임워크다. 사용자 프로세스 쪽의 스트림 헤드, 중간 모듈, 장치 쪽 드라이버 끝을 연결한다. 각 모듈은 양방향의 큐를 갖고 메시지를 주고받으며, 필요에 따라 처리 단계를 삽입하거나 제거할 수 있다.[^streams]
+
+![읽기 큐와 쓰기 큐로 모듈을 연결한 STREAMS 구조]({{ "/assets/images/OS/os10-fig-12-15.webp" | relative_url }}){: width="694" height="723" loading="lazy" decoding="async" }
+
+*그림 12.15. 읽기 큐와 쓰기 큐로 모듈을 연결한 STREAMS 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 520 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-12-15.webp" | relative_url }})
 
 예를 들어 가상의 문자 입력 경로에서 장치 드라이버가 받은 데이터를 중간 변환 모듈이 처리한 뒤 스트림 헤드로 전달할 수 있다. 반대 방향의 출력 메시지는 다른 경로로 내려간다. 기능을 모듈로 나누면 장치마다 모든 처리를 다시 작성하지 않아도 되지만, 모듈과 큐가 늘면 메시지 전달 및 관리 비용도 생긴다. 이는 교재가 설명하는 설계 사례이지 오늘날 모든 UNIX 계열 시스템이 같은 구조를 사용한다는 주장은 아니다.
 

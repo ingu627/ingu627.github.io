@@ -75,6 +75,10 @@ last_modified_at: 2026-12-01
 
 레코드의 키가 파일 내 위치와 일치하지 않으면 **인덱스(index)**에 키와 위치를 기록할 수 있다. 예를 들어 고객 번호를 인덱스에서 찾은 뒤 얻은 오프셋으로 해당 레코드에 접근한다. 인덱스가 커지면 인덱스 자체를 계층화할 수 있다. 대신 데이터가 바뀔 때 인덱스도 일관되게 관리해야 하고 인덱스 저장 공간이 든다. 이는 파일 시스템의 물리 블록 할당 방식과는 다른, 접근을 위한 논리 구조다.[^access]
 
+![키를 인덱스에서 찾아 상대 파일의 레코드로 연결하는 예]({{ "/assets/images/OS/os10-fig-13-6.webp" | relative_url }}){: width="812" height="470" loading="lazy" decoding="async" }
+
+*그림 13.6. 키를 인덱스에서 찾아 상대 파일의 레코드로 연결하는 예. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 542 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-13-6.webp" | relative_url }})
+
 ## 13.3 디렉터리: 이름 공간과 공유
 
 디렉터리는 이름 검색, 생성, 삭제, 목록 조회, 이름 변경과 전체 순회를 지원한다. 같은 이름의 문서가 여러 팀에 있을 때 어떤 이름 공간을 제공할지가 구조 선택의 출발점이다.[^directories]
@@ -96,6 +100,14 @@ last_modified_at: 2026-12-01
 하드 링크(hard link)는 동일한 파일을 가리키는 또 다른 디렉터리 항목이다. 하나의 이름을 지워도 다른 하드 링크가 남으면 그 이름으로 접근할 수 있다. 마지막 이름이 사라진 뒤에도 열린 참조가 있으면 파일의 실제 해제 시점은 시스템의 수명 규칙에 따른다. 심볼릭 링크(symbolic link)는 경로를 가리키므로 대상이 삭제되거나 이동하면 끊어질 수 있다.[^links]
 
 공유가 있는 비순환 그래프는 하나의 대상을 여러 경로에서 찾게 한다. 백업이나 통계 프로그램은 같은 대상을 중복 방문하지 않도록 식별자를 추적할 필요가 있다. 링크를 따라 순환까지 허용하면 무한 순회도 가능하다. 순회 시 방문 여부를 기록하거나 링크를 따라가지 않는 정책이 필요하다. 순환 참조는 참조 수만으로 도달 불가능한 객체를 식별하기 어렵게 만든다.[^links]
+
+![공유 디렉터리를 허용하는 비순환 그래프]({{ "/assets/images/OS/os10-fig-13-10.webp" | relative_url }}){: width="690" height="631" loading="lazy" decoding="async" }
+
+*그림 13.10. 공유 디렉터리를 허용하는 비순환 그래프. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 547 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-13-10.webp" | relative_url }})
+
+![순환 링크가 생길 수 있는 일반 그래프 디렉터리]({{ "/assets/images/OS/os10-fig-13-11.webp" | relative_url }}){: width="878" height="602" loading="lazy" decoding="async" }
+
+*그림 13.11. 순환 링크가 생길 수 있는 일반 그래프 디렉터리. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 550 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-13-11.webp" | relative_url }})
 
 ## 13.4 보호: 누가 무엇을 할 수 있는가
 
@@ -130,6 +142,10 @@ last_modified_at: 2026-12-01
 ### Windows 공유 메모리 예시의 범위
 
 교재는 2018년 10판에서 Windows API의 파일 매핑 객체와 프로세스별 뷰를 이용한 공유 메모리 예시를 소개한다. 각 프로세스는 같은 매핑 객체의 뷰를 자신의 주소 공간에 연결해 데이터를 교환한다. 페이지 파일을 기반으로 하는 공유 영역은 반드시 일반 디스크 파일을 대상으로 하는 것은 아니다. 이름을 공유해 같은 객체를 여는 절차와 접근 권한, 동기화가 함께 필요하며, 교재 예시를 모든 Windows 버전의 세부 동작으로 일반화해서는 안 된다.[^windows]
+
+![메모리 매핑을 이용해 프로세스 간 메모리를 공유하는 구조]({{ "/assets/images/OS/os10-fig-13-14.webp" | relative_url }}){: width="899" height="365" loading="lazy" decoding="async" }
+
+*그림 13.14. 메모리 매핑을 이용해 프로세스 간 메모리를 공유하는 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 557 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-13-14.webp" | relative_url }})
 
 ## 정리
 

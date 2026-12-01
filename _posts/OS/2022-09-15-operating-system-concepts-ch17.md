@@ -68,6 +68,10 @@ last_modified_at: 2026-12-01
 
 **보호 영역(protection domain)**은 객체와 그 객체에 대한 허용 연산의 쌍으로 구성된다. 객체는 파일뿐 아니라 메모리나 프린터처럼 연산 대상이 되는 자원이다. 가령 영역 D에 `<원본, 읽기>`와 `<결과, 쓰기>`만 있으면 D에서 실행 중인 프로세스는 원본을 읽을 수 있지만 원본을 수정할 권한은 없다.
 
+![객체별 접근 권한을 서로 다르게 가진 세 보호 영역]({{ "/assets/images/OS/os10-fig-17-4.webp" | relative_url }}){: width="975" height="232" loading="lazy" decoding="async" }
+
+*그림 17.4. 객체별 접근 권한을 서로 다르게 가진 세 보호 영역. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 673 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-17-4.webp" | relative_url }})
+
 영역과 프로세스의 연결이 고정되어 있으면 여러 작업 단계에서 필요한 권한의 합집합을 계속 보유하기 쉽다. 반면 **영역 전환(domain switching)**을 허용하면 작업 단계에 맞는 권한으로 바꿀 수 있다. 이때 누가 어떤 영역으로 전환할 수 있는지 역시 검사해야 한다. 전환 자체가 무제한이면 분리한 권한을 다시 모두 얻을 수 있기 때문이다.[^4]
 
 [![영역 D의 프로세스가 파일 읽기를 요청하면 권한 검사 후 허용 여부가 결정되는 흐름](/assets/images/OS/os10-ch17-access.webp)](/assets/images/OS/os10-ch17-access.webp)

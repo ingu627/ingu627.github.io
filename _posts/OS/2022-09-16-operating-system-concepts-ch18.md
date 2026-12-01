@@ -68,9 +68,17 @@ last_modified_at: 2026-12-01
 
 기본 이중 모드 모델을 생각해 보자. 게스트의 일반 명령은 물리 CPU에서 직접 실행할 수 있지만, 게스트 커널이 특권 명령을 시도하면 트랩(Trap)으로 제어가 VMM에 넘어간다. VMM은 해당 게스트가 요청한 효과를 가상 상태에 반영하고 실행을 돌려준다. 이 방식은 민감한 동작이 올바르게 트랩된다는 전제에 의존한다. 트랩과 복귀가 잦으면 관리 비용도 늘어난다.
 
+![게스트 명령의 트랩을 하이퍼바이저가 처리하는 흐름]({{ "/assets/images/OS/os10-fig-18-2.webp" | relative_url }}){: width="861" height="595" loading="lazy" decoding="async" }
+
+*그림 18.2. 게스트 명령의 트랩을 하이퍼바이저가 처리하는 흐름. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 708 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-2.webp" | relative_url }})
+
 ### 18.4.2 이진 변환
 
 오래된 x86의 일부 민감한 명령은 낮은 권한에서 다른 결과를 내면서도 트랩을 발생시키지 않았다. 따라서 트랩만 기다리면 게스트가 기대하는 동작을 재현할 수 없다. 이진 변환(Binary Translation)은 게스트의 실행 코드를 살펴보고 문제가 되는 명령을 안전한 동등 동작으로 바꾼다. 변환 결과를 캐시에 저장해 반복 변환을 줄일 수 있지만 코드 검사와 캐시 관리 비용은 남는다.[^building]
+
+![게스트 코드의 민감한 명령을 안전한 코드로 바꾸는 이진 변환]({{ "/assets/images/OS/os10-fig-18-3.webp" | relative_url }}){: width="859" height="591" loading="lazy" decoding="async" }
+
+*그림 18.3. 게스트 코드의 민감한 명령을 안전한 코드로 바꾸는 이진 변환. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 709 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-3.webp" | relative_url }})
 
 ### 18.4.3 하드웨어 지원
 
@@ -93,6 +101,10 @@ last_modified_at: 2026-12-01
 | 타입 2 | 범용 호스트 운영체제 위의 응용 프로그램으로 실행 | 개발 PC에서 쓰기 편하지만 호스트 계층에도 의존한다 |
 
 분류는 제품을 이해하는 출발점이지 모든 구현을 한 줄로 설명하는 규칙은 아니다. 교재는 일반 운영체제에 통합된 가상화 기능도 타입 1 범주에 포함한다. 타입 0 역시 공유 장치 관리나 동적 자원 변경을 지원하는 구현이 있다.
+
+![하드웨어 분할을 이용한 유형 0 가상화 구조]({{ "/assets/images/OS/os10-fig-18-5.webp" | relative_url }}){: width="972" height="460" loading="lazy" decoding="async" }
+
+*그림 18.5. 하드웨어 분할을 이용한 유형 0 가상화 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 714 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-5.webp" | relative_url }})
 
 ### 18.5.5~18.5.8 같은 이름 아래 다른 추상화
 
@@ -140,11 +152,23 @@ last_modified_at: 2026-12-01
 
 메모리 변경 속도가 전송 속도에 비해 너무 높으면 재전송이 잘 수렴하지 않는다. 이 경우 중단 시간이 길어지거나 이주가 실패할 수 있다. 목적지의 CPU 기능과 자원, 네트워크 연결, 장치 호환성도 확인해야 한다. 교재가 설명하는 방식은 두 호스트에서 접근할 수 있는 공유 저장소를 전제로 디스크를 이주 과정에서 옮기지 않는다. 다른 구현은 저장소 이주를 지원할 수 있으므로 이 제한을 모든 제품의 불변 규칙으로 일반화하지 않는다.
 
+![가상 머신을 실행하면서 원본에서 목적지로 이전하는 과정]({{ "/assets/images/OS/os10-fig-18-8.webp" | relative_url }}){: width="1027" height="431" loading="lazy" decoding="async" }
+
+*그림 18.8. 가상 머신을 실행하면서 원본에서 목적지로 이전하는 과정. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 725 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-8.webp" | relative_url }})
+
 ## 18.7 사례: VMware와 Java 가상 머신
 
 교재의 2018년 10판에서 VMware Workstation은 호스트 운영체제 위에 여러 게스트를 실행하는 타입 2 사례다. 교재가 든 Linux 호스트와 당시 Windows 계열 게스트는 구조를 보여주는 역사적 구성이지 현행 제품의 지원 목록이 아니다. 각 게스트의 가상 디스크는 호스트 파일로 나타날 수 있다.[^examples]
 
+![호스트 운영체제 위에 VMware 가상 머신을 배치한 구조]({{ "/assets/images/OS/os10-fig-18-9.webp" | relative_url }}){: width="918" height="658" loading="lazy" decoding="async" }
+
+*그림 18.9. 호스트 운영체제 위에 VMware 가상 머신을 배치한 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 727 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-9.webp" | relative_url }})
+
 Java 가상 머신(Java Virtual Machine, JVM)은 다른 종류의 추상화다. Java 컴파일러가 만든 바이트코드를 JVM이 읽고 검증해 실행한다. 클래스 로더가 필요한 클래스를 불러오며 가비지 컬렉션은 사용하지 않는 객체의 메모리 회수를 돕는다. 실행 방식은 인터프리터와 적시 컴파일(Just-in-Time Compilation, JIT) 등을 포함한다. JIT는 바이트코드를 네이티브 코드로 바꾸어 재사용할 수 있지만, 플랫폼 호환성은 JVM 구현과 프로그램의 외부 의존성에도 달려 있다. JVM은 게스트 운영체제 전체를 제공하는 시스템 VM과 구분해야 한다.[^examples]
+
+![Java 가상 머신에서 바이트코드를 실행하는 구조]({{ "/assets/images/OS/os10-fig-18-10.webp" | relative_url }}){: width="742" height="363" loading="lazy" decoding="async" }
+
+*그림 18.10. Java 가상 머신에서 바이트코드를 실행하는 구조. 출처: Silberschatz·Galvin·Gagne, [《Operating System Concepts》 10판](https://www.os-book.com/OS10/), p. 728 (© 2018 Wiley).* [크게 보기]({{ "/assets/images/OS/os10-fig-18-10.webp" | relative_url }})
 
 ## 18.8 연구 방향과 18.9 정리
 
