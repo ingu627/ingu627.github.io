@@ -203,6 +203,8 @@ last_modified_at: 2026-12-02
 
 이 작업들은 병렬 또는 나중에 처리할 수 있지만, 입찰의 유효성 판단과 마감 시점의 업무 규칙은 별도로 보장해야 한다. 여러 입찰이 동시에 들어올 때의 순서와 충돌 처리도 설계 대상이다. 비동기 전파의 편리함만 보고 낙찰의 정확성을 가정해서는 안 된다. 핵심 질문은 이벤트를 쓸 수 있는지가 아니라, 그 복잡성을 감수할 만큼 업무가 이벤트 반응에 적합한지다.
 
+다음 글: [16장 공간 기반 아키텍처](/sw/fundamentals-of-software-architecture-16/)
+
 ## References
 
 - Mark Richards, Neal Ford, [*Fundamentals of Software Architecture*, 2nd Edition](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/), O’Reilly, 2025, 15장 인쇄 258–281쪽.
