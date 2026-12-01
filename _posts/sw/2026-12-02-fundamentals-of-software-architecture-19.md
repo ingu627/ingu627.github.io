@@ -163,6 +163,8 @@ Bid Tracker는 두 입력을 모아 가능한 한 실시간에 가깝게 순서�
 
 책은 이 설계가 유일한 정답이나 가능한 최선이라고 주장하지 않는다. 제시된 요구에서 감수할 수 있는 트레이드오프를 고른 결과다. 실제로 적용한다면 입찰 순서와 결제 실패의 업무 규칙, 큐 적체와 서비스 간 지연을 확인해야 한다. 부하나 조직 역량이 달라지면 ADR의 전제와 적합도 함수를 다시 살펴보고 경계를 조정한다.
 
+다음 글: [20장 아키텍처 패턴](/sw/fundamentals-of-software-architecture-20/)
+
 ## References
 
 - Mark Richards·Neal Ford, *Fundamentals of Software Architecture*, 2nd ed., O’Reilly, 2025, Chapter 19, 인쇄 359–370쪽. [O’Reilly 도서 페이지](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/)
