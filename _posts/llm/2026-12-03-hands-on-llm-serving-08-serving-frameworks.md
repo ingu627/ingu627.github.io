@@ -160,6 +160,6 @@ LLM은 출력 토큰을 순차적으로 생성한다. 요청마다 입력과 출
 - 저자 예제 코드: [orca3/llm-model-inference](https://github.com/orca3/llm-model-inference)
 - 현재 지원 범위 확인: [vLLM 공식 문서](https://docs.vllm.ai/en/stable/), [SGLang 공식 저장소](https://github.com/sgl-project/sglang), [TensorRT-LLM 공식 저장소](https://github.com/NVIDIA/TensorRT-LLM), [llama.cpp 공식 저장소](https://github.com/ggml-org/llama.cpp)
 
-이전 글: [7장 - 프리필·디코드 분리와 KV 캐시](/llm/hands-on-llm-serving-07b-disaggregation-and-kv-cache/)
+이전 글: [7장 - 추측 디코딩, GPU 병렬화, 분리 서빙과 KV 캐시](/llm/hands-on-llm-serving-07-speculative-decoding-and-distributed-serving/)
 
 다음 글: [9장 - 실제 최적화](/llm/hands-on-llm-serving-09-optimization-in-practice/)

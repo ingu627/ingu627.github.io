@@ -230,4 +230,4 @@ GPU 외에도 추론을 겨냥한 다양한 가속기가 있다. 하드웨어 �
 
 - [저자 예제 코드: llm-model-inference](https://github.com/orca3/llm-model-inference)
 
-[이전: 4장 서빙 모범 사례](/llm/hands-on-llm-serving-04-serving-best-practices/) · [다음: 6장 배칭과 커널 최적화](/llm/hands-on-llm-serving-06a-batching-and-kernel-optimization/)
+[이전: 4장 서빙 모범 사례](/llm/hands-on-llm-serving-04-serving-best-practices/) · [다음: 6장 배치·커널 최적화, 모델 압축과 프리픽스 캐싱](/llm/hands-on-llm-serving-06-batching-compression-and-prefix-caching/)
