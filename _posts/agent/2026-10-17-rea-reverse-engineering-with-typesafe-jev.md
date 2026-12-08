@@ -1,66 +1,48 @@
 ---
 layout: single
-title: "바이너리에서 런타임까지: REA(Reverse Engineer Anything)와 TypeSafe Jev를 활용한 결정론적 역공학 파이프라인"
-excerpt: "바이너리와 애플리케이션 역공학을 수행하는 자율 에이전트는 왜 수천 개의 디컴파일 함수 앞에서 무력해지는가? morluto/rea의 정규화된 EvidenceLedger 구조와 TypeSafe AI의 System One(Jev) 루브릭을 결합하여 지연 시간과 비용을 90% 이상 절감하는 코드-퍼스트 역공학 아키텍처를 정리한다."
+title: "바이너리에서 런타임까지: REA와 TypeSafe Jev로 역공학 증거 살펴보기"
+excerpt: "REA가 수집한 역공학 증거를 Jev로 분류하는 가상의 통합 설계를 살펴보고, 모델의 판정과 사람이 확인해야 할 사실을 구분한다."
 categories: [agent]
 tags: [agent, rea, reverse-engineering, mcp, typesafe-ai, jev, system-one, rubric, 정리, 설명]
 toc: true
 toc_sticky: true
 sidebar_main: true
 date: 2026-10-17
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-09
 use_math: true
 ---
 
 ## 이 글을 30초에 파악하기
 
-> **한 줄로** — 소스코드가 없는 프로그램을 뜯어볼 때, 수만 개의 분석 조각 중 쓸모 있는 것만 빠르게 골라내는 구조를 소개하고 그렇게 만들었을 때 시간과 비용이 어떻게 달라지는지 실측으로 정리한다.
+소스코드가 없는 프로그램을 분석할 때는 먼저 **어떤 코드가 관련 있는지** 찾아야 한다. REA는 디컴파일 결과와 호출 관계 같은 증거를 모으고, Jev는 그 일부를 주어진 기준에 따라 분류하는 데 쓸 수 있다. 다만 분류 결과가 곧 사실은 아니다. 사람이 원본 증거와 빠진 맥락을 다시 확인해야 한다.
 
-**읽고 나면 알게 되는 것**
+예를 들어 요청 서명 기능을 찾는다고 하자. REA가 어떤 함수에서 `BCryptGenerateSymmetricKey` 호출을 발견하면 이는 **암호화 API 호출의 증거**다. Jev는 이 함수를 암호화 관련 후보로 분류할 수 있다. 하지만 대칭키 생성이 곧 요청 서명을 뜻하지는 않는다. 실제로 무엇을 서명하는지는 호출자, 데이터 흐름, 필요하다면 안전하게 관찰한 실행 결과까지 확인해야 한다.
 
-- 수천 개의 디컴파일 함수 앞에서 자율 에이전트가 왜 무너지는가
-- 분석 결과를 '확인된 사실'과 '아직 모르는 것'으로 나눠 남기려면 어떤 형식이 필요한가
-- 가벼운 판정 모델과 무거운 생성 모델의 역할을 어떻게 나눠 쓰는가
-- 그렇게 바꿨을 때 소요 시간과 API 비용이 얼마나 달라지는가
+REA와 Jev는 각각 존재하는 도구지만, **둘을 연결하는 것은 이 글에서 제안하는 가상의 설계**다. 공식 통합 기능이나 검증된 실무 배포 사례를 설명하는 글은 아니다. 먼저 분석할 권한을 확인하고, 기업 내부 코드나 민감한 정보가 외부 모델로 전송되는지도 살펴봐야 한다.
 
-**용어 먼저 보기**
-
-|용어|한 줄 설명|이 글에서의 역할|
-|---|---|---|
-|REA(Reverse Engineer Anything)|바이너리·웹앱·모바일 앱을 하나의 인터페이스로 분석하게 해 주는 오픈소스 도구|글 전체가 다루는 분석 대상|
-|EvidenceLedger(증거 원장)|분석 결과를 지우지 않고 근거 단위로 쌓아 두는 기록|사실과 미확인 영역을 구분하는 장치|
-|디컴파일|기계어를 사람이 읽을 수 있는 의사코드로 되돌리는 작업|에이전트가 읽는 첫 재료|
-|Jev|코드를 만들어 내지 않고 분류와 확률만 돌려주는 판정 전용 모델|후보 함수를 빠르게 걸러내는 데 쓰임|
-|시스템 1|오래 따지지 않고 즉시 판단을 내리는 쪽|1차 선별 단계를 맡음|
-|프론티어 LLM|가장 무겁고 값비싼 생성형 모델|선별된 1~2개 타깃 재구성에만 투입|
-|루브릭|판정 기준을 미리 정해 둔 질문 세트|Jev에게 무엇을 어떤 선택지로 물을지 정의|
-
-**이런 분께** — 소스가 없는 앱이나 바이너리를 AI 에이전트로 분석해 보려다 토큰 비용과 환각에 부딪힌 분께 맞습니다. 처음 읽을 때는 2장에서 병목을 확인한 뒤 3장의 루브릭 설계와 5장의 실측 수치를 이어서 보면 흐름이 잡힙니다.
----
-
-소프트웨어 엔지니어링에서는 타사 제품의 뛰어난 기능을 분석해야 한다. 문서화되지 않은 레거시 바이너리의 내부 프로토콜을 파악하고, 폐쇄형 웹·일렉트론(Electron) 애플리케이션의 동작 원리를 역추적하는 작업도 마찬가지다. 이런 작업은 막대한 인지 부하를 동반한다. 최근 Claude Code, Cursor, Codex 등 자율 코딩 에이전트(Autonomous Coding Agents)가 보편화됐다. 그러면서 "이 앱이 검색을 어떻게 처리하는지 역공학해서 우리 프로젝트에 맞게 구현해달라"는 요청이 늘고 있다.
-
-하지만 소스코드가 없는 바이너리(Native Binary)나 난독화된 번들(Packaged Bundle)을 마주한 에이전트는 쉽게 한계에 봉착한다. 수백~수천 개의 스트립트(Stripped) 함수와 디컴파일러 출력 전체를 거대 언어 모델(LLM)의 컨텍스트 창에 쏟아붓는다. 그러면 분당 토큰 제한(TPM)과 막대한 API 비용에 부딪힌다. 결국 모델 특유의 환각(Hallucination)으로 존재하지 않는 심볼이나 허위 로직을 사실처럼 보고하곤 한다.
-
-이 문제를 해결하기 위해 오픈소스 도구 **REA(Reverse Engineer Anything)**[^1]는 분석 도구를 하나의 모델 컨텍스트 프로토콜(MCP, Model Context Protocol) 및 CLI 환경으로 묶는다. 대상은 네이티브 바이너리(Ghidra, Hopper, IDA Pro), 웹·자바스크립트(ASAR, AST 투영, 소스맵), 런타임 관찰(V8 Inspector, CDP), 모바일(JADX, APK)이다.
-
-여기에 TypeSafe AI의 비생성형 **System One 모델인 Jev**[^2][^3]를 결합할 수 있다. 그러면 에이전트의 역공학 파이프라인을 완전히 **결정론적(Deterministic)이고 비용 효율적인 구조**로 재편할 수 있다. REA의 증거 원장(EvidenceLedger) 아키텍처를 분석한다. 그리고 TypeSafe 공식 하우스 스타일 규약에 맞춘 Jev 평가 루브릭(Rubric)을 설계하여 실무 파이프라인에 적용한 경험을 정리한다.
+<a id="이런-분께--소스가-없는-앱이나-바이너리를-ai-에이전트로-분석해-보려다-토큰-비용과-환각에-부딪힌-분께-맞습니다-처음-읽을-때는-2장에서-병목을-확인한-뒤-3장의-루브릭-설계와-5장의-실측-수치를-이어서-보면-흐름이-잡힙니다"></a>
 
 ---
 
-## 1. REA 아키텍처와 증거 원장(EvidenceLedger)의 본질
+역공학은 프로그램이 어떻게 동작하는지 기존 바이너리나 실행 결과에서 단서를 찾아 이해하는 작업이다. 예를 들어 문서가 부족한 레거시 프로그램의 통신 방식을 파악하거나 Electron 앱의 기능이 어디에서 처리되는지 추적할 수 있다. 분석 대상이 커지면 함수와 모듈도 많아져, 모든 결과를 한꺼번에 생성형 AI에 전달하기보다 먼저 후보를 좁히고 근거를 보존하는 편이 유용할 수 있다.
 
-### 1.1 멀티 모달리티 역공학 엔진의 통합
+**REA(Reverse Engineer Anything)**[^1]는 역공학 도구를 MCP(Model Context Protocol: AI 도구가 외부 기능을 호출하는 표준 인터페이스)와 CLI로 이용할 수 있게 묶는다. **Jev**[^2][^3]는 입력과 질문을 받아 분류나 점수를 반환하는 TypeSafe의 판정 모델이다. 이 글에서는 REA의 관찰 결과를 Jev의 입력으로 넘기는 방법을 생각해 본다.
 
-REA는 `morluto/rea` 저장소 기반의 역공학 전용 MCP 서버 겸 CLI 도구 모음이다. 기존 역공학 생태계는 정적 디컴파일러(Ghidra, Hopper, IDA), 디버거(GDB, Rizin) 등으로 파편화되어 있었다. 패키지 추출기(Asar, JADX, Binwalk)와 네트워크 프록시도 따로 존재했다. REA는 이것을 단일 에이전트 인터페이스로 추상화했다.
+---
 
-REA의 내부 아키텍처는 다음 세 계층으로 구성된다.
+<a id="1-rea-아키텍처와-증거-원장evidenceledger의-본질"></a>
 
-1. **프로바이더 어댑터 계층 (Provider Adapters)**: 호스트에 설치된 네이티브 엔진(Hopper, Ghidra, IDA Pro)과 외부 도구(Node-API, Playwright, WABT, EVMole)를 연결한다. 각 엔진은 독립 프로세스 그룹으로 감독(Supervise)된다.
-2. **세션 및 라우팅 계층 (SessionProviderRouter)**: 분석 대상 파일(ELF, Mach-O, PE, ASAR, APK)에 대해 불변의 깊은 바인딩(Deep Binding)을 생성하고, 캐시 스냅샷(`AnalysisSnapshotCache`)을 유지한다.
-3. **증거 및 계약 계층 (Contracts & EvidenceLedger)**: 에이전트가 호출할 수 있는 정형화된 MCP 도구 계약을 노출하며, 모든 분석 결과를 불변의 표준 증거(`Evidence`) 레코드로 직렬화한다.
+## 1. REA가 수집하는 증거
 
-REA 공식 문서의 조사 흐름도는 이 세 계층이 실제 요청에서 어떤 순서로 도는지 보여준다. 질문이 들어오면 CLI와 MCP를 거쳐 증거를 읽고, 그 증거로 설명과 구현, 테스트를 만들고, 남은 의문이 다음 질문으로 돌아온다.
+<a id="11-멀티-모달리티-역공학-엔진의-통합"></a>
+
+### 1.1 여러 분석 도구를 한곳에서 사용하기
+
+REA는 `morluto/rea`의 MCP 서버 겸 CLI다. 네이티브 바이너리, JavaScript·Electron 앱, 웹사이트, Android 앱 등 서로 다른 대상을 다룬다. 예를 들어 바이너리에서는 디컴파일(기계어를 읽기 쉬운 의사코드로 변환) 결과와 호출 관계를, Electron 앱에서는 모듈과 IPC 관계를 살펴볼 수 있다.
+
+대상과 기능에 따라 필요한 도구가 다르다. 네이티브 심층 분석에는 Ghidra, Hopper, IDA 등 호환되는 분석 엔진이 필요하고, Android APK 분석에는 JADX와 JDK가 필요하다. 지원 범위와 운영체제별 조건은 [REA 지원 대상 문서](https://github.com/morluto/rea/blob/d41d1032d959733c731b61020f16a3f9f2f6dbd0/docs/reference/supported-targets.md)를 확인하자.
+
+REA는 에이전트의 질문을 분석 도구에 전달하고 결과를 **Evidence**(증거 기록)로 남긴다. 증거를 읽은 에이전트는 추가 질문을 하거나 설명과 구현·테스트를 만들 수 있다. 다음 그림은 이 조사 흐름을 보여준다.
 
 ![REA 조사 흐름: 질문, CLI와 MCP 검사·추적, 증거 읽기, 학습 활용과 후속 질문의 순환](/assets/images/agent/official-rea-reverse-engineering-with-typesafe-jev.webp)
 
@@ -68,268 +50,245 @@ REA 공식 문서의 조사 흐름도는 이 세 계층이 실제 요청에서 �
 
 *출처: morluto, [REA investigation flow](https://github.com/morluto/rea/blob/d41d1032d959733c731b61020f16a3f9f2f6dbd0/website/public/assets/figures/rea-investigation-flow.svg) · [MIT](https://github.com/morluto/rea/blob/d41d1032d959733c731b61020f16a3f9f2f6dbd0/LICENSE) · WebP 변환*
 
-### 1.2 정규화된 Evidence 레코드와 불확실성(Unknowns)의 명시
+<a id="12-정규화된-evidence-레코드와-불확실성unknowns의-명시"></a>
 
-REA의 핵심 철학은 **"증거의 부재가 부재의 증거는 아니다(Absence of evidence is not evidence of absence)"**이다[^4].
+### 1.2 증거와 관찰하지 못한 범위
 
-대부분의 LLM 에이전트 도구가 성공/실패 여부나 임의의 마크다운 텍스트만 덤프하는 것과 달리, REA는 반환값에 명시적인 메타데이터를 강제한다.
+REA에서는 증거가 없다는 것과 관찰하지 못했다는 것을 구분해야 한다. 예를 들어 분석 엔진이 호출자 목록을 제공하지 못했다면, 빈 목록만 보고 호출자가 없다고 결론 내릴 수 없다.[^4]
 
-- **`structuredContent.normalized_result`**: 도구 고유의 정규화된 분석 결과 (AST 노드, CFG 블록, 호출 그래프, 익스포트 심볼).
-- **`structuredContent.evidence_id`**: 세션 내에서 유일하게 식별되는 증거 해시 식별자.
-- **`facet_availability`**: 디컴파일러가 실제로 관찰한 패싯(Pseudocode, Assembly, Comments, Callers, Callees, CFG)의 유효성 맵. 관찰되지 않은 패싯은 빈 배열이 아니라 `{ "available": false, "reason": "unsupported" }`로 명시된다.
-- **`limitations` & `residual_unknowns`**: 탐색 깊이 초과, 스트립된 심볼, 해결되지 않은 간접 점프(Indirect Jumps) 등 분석의 기술적 한계를 리스트로 유지한다.
+증거를 반환하는 MCP 도구는 정규화된 결과를 `structuredContent.normalized_result`에, 해당 기록의 식별자를 `structuredContent.evidence_id`에 담는다. 결과에 따라 `limitations`나 `residual_unknowns`에 관찰 범위와 남은 의문도 기록한다. 함수의 전체 분석 결과에서는 `facet_availability`로 의사코드나 호출 관계 등 각 항목의 관찰 가능 여부를 표시할 수 있다.
 
-결과적으로 에이전트는 "호출 목록이 비어 있으므로 이 함수는 아무것도 호출하지 않는다"는 식의 그릇된 추론을 방지하고, 명확히 입증된 사실과 미확인 영역을 구분할 수 있다.
+`analyze_function`은 기본적으로 전체 함수 분석 결과 대신 요약을 반환하며, 그 요약의 `parent_evidence_id`로 보관된 전체 결과를 가리킨다. 자세한 내용은 `inspect_analysis_view`로 살펴보거나 필요할 때 전체 결과를 요청한다. **도구 버전과 제공자에 따라 결과와 사용 가능한 항목이 다르므로** 실제 호출 시 해당 도구의 계약을 확인해야 한다.[^4] 증거 기록이 있다고 해서 해석까지 자동으로 검증되는 것은 아니다.
 
 ---
 
-## 2. 생성형 에이전트의 역공학 병목과 'Jev화(jevify)' 필요성
+<a id="2-생성형-에이전트의-역공학-병목과-jev화jevify-필요성"></a>
 
-### 2.1 디컴파일 코드 폭증과 컨텍스트 오염 (The Autoregressive Trap)
+## 2. 후보를 먼저 분류하는 이유
 
-실제 일렉트론 애플리케이션의 `app.asar`을 추출하거나 10MB 크기의 네이티브 바이너리를 REA로 로드하면, 수백 개 이상의 모듈과 수천 개의 함수가 도출된다.
+<a id="21-디컴파일-코드-폭증과-컨텍스트-오염-the-autoregressive-trap"></a>
 
-이를 순수 자기회귀(Autoregressive) 생성형 LLM(예: Claude 3.5 Sonnet, GPT-4o)에 그대로 맡겼을 때 발생하는 실측 병목은 다음과 같다.
+### 2.1 모든 코드를 한꺼번에 분석하면
 
-- **지연 시간 누적 (High Latency)**: 함수 1개당 디컴파일 의사코드(Pseudocode) 200줄을 읽고 분석을 출력하는 데 최소 2~5초가 소요된다. 50개 함수만 순차 탐색해도 2~4분이 소요된다.
-- **비용 폭증 (Excessive Token Cost)**: 입력 1M 토큰당 `$3.00`, 출력 `$15.00` 수준의 프론티어 모델에서, 전체 심볼과 CFG를 반복 주입하면 타깃 하나를 분석하는 데 `$5`~`$20`의 비용이 쉽게 소모된다.
-- **파싱 실패 및 비결정성 (Format Fragility)**: `{"is_relevant": true, "subsystem": "crypto"}` 형태의 스키마를 요구하더라도, 모델이 서술형 사유나 마크다운 백틱을 임의로 덧붙여 JSON 파싱 오류가 3~5% 빈도로 발생한다.
+Electron 앱의 번들이나 네이티브 바이너리를 분석하면 많은 모듈과 함수가 나올 수 있다. 디컴파일 결과를 모두 생성형 모델에 반복해서 보내면 입력량과 비용이 늘고, 모델이 중요한 맥락을 놓치거나 없는 내용을 추측할 위험도 있다. 실제 비용과 시간은 대상의 크기, 모델, 호출 방식, 요금에 따라 달라진다.
 
-### 2.2 시스템 1(Jev)과 시스템 2(Frontier LLM)의 역할 분리
+<a id="22-시스템-1jev과-시스템-2frontier-llm의-역할-분리"></a>
 
-대니얼 카너먼의 이중 과정 이론(Dual-Process Theory)처럼, 역공학에서도 모든 단계에 무거운 시스템 2(심층 추론·코드 생성)를 투입할 이유가 없다.
+### 2.2 후보 분류와 깊은 분석 나누기
 
-대다수의 작업은 직관적이고 빠른 **시스템 1 판정**에 해당한다. "이 50개 함수 중 네트워크 요청 서명과 관련된 것이 있는가?", "이 번들 모듈이 암호화 키 파생 로직인가?" 같은 질문이다. "디컴파일 품질이 심층 분석을 진행할 만큼 충분한가?"도 같은 부류다.
+모든 함수에 긴 설명이나 코드 생성을 요청하기 전에, 좁은 질문으로 후보를 분류하는 방법을 생각해 볼 수 있다. 예를 들어 "이 코드 조각에 암호화 API 호출이 보이는가?"라는 질문으로 후보를 찾고, 이후 필요한 함수만 깊게 조사하는 식이다.
 
-TypeSafe AI의 Jev는 텍스트를 디코딩하지 않는 **비생성형(Non-generative) 판정 전용 모델**이다. 입력 토큰 단가는 `$0.042`/1M 기준이다(프론티어 모델 대비 약 1/70). 지연 시간 70~150ms 수준에서 보정된 확률(Calibrated Probabilities)과 정형화된 타입을 단일 패스(Single-pass)로 반환한다.
+Jev는 `state`(판정할 입력)와 `questions`(질문)를 받아 구조화된 답을 반환한다. 텍스트를 생성해 설명하는 대신 Choice는 선택지와 확률, Score는 점수와 분포, Noul은 참일 확률을 제공한다.[^2] 여기서 '시스템 1'은 빠른 판정에 초점을 둔 TypeSafe의 용어이며, 추가 추론이나 구현이 필요하면 사람이나 생성형 모델 같은 다른 단계가 필요하다.
 
-복잡한 역공학 파이프라인에서 REA가 수집한 증거를 Jev에 병렬 투입(Speculative Fan-Out)하여 타깃을 95% 이상 압축할 수 있다. 그리고 선별된 1~2개의 핵심 함수에만 프론티어 LLM을 연결하는 아키텍처를 구축할 수 있다.
+단, 후보를 잘못 제외하면 중요한 함수를 놓칠 수 있다. 따라서 Jev는 **우선순위를 정하는 보조 수단**으로 사용하고, 증거가 부족하거나 분류가 애매한 항목도 별도로 검토해야 한다. 병렬 호출도 가능하지만 속도나 절감률은 실제 환경에서 따로 측정해야 한다.
 
 ---
 
-## 3. TypeSafe Jev 루브릭 설계 (5대 원칙 준수)
+<a id="3-typesafe-jev-루브릭-설계-5대-원칙-준수"></a>
 
-REA 역공학 증거 스크리닝에는 3대 프리미티브(`Choice`, `Score`, `Noul`) 루브릭이 필요하다. TypeSafe AI 공식 하우스 스타일 및 질문 엔지니어링 규약[^2][^5]에 따라 이를 설계한다.
+## 3. Jev에 질문하기 위한 기준 만들기
 
-### 3.1 5대 질문 설계 원칙 적용
+루브릭은 모델에 줄 질문과 선택 기준이다. 아래는 REA 증거를 분류하기 위한 **예시 설계**로, REA나 TypeSafe에서 제공하는 공식 역공학 루브릭은 아니다.
 
-1. **직관적 스냅 판정 (Snap Judgments)**: 깊은 다단계 알고리즘 추론을 요구하지 않고, 단일 함수 의사코드와 문자열 레퍼런스에서 명백히 드러나는 패턴만 묻는다.
-2. **문자 그대로 해석 & 누락된 맥락의 법칙 (Literal Reading)**: "중요한 함수인가?" 같은 주관적 질문을 배제하고, 구체적인 API 호출(`crypto.subtle`, `fetch`, `WebSocket`, `ptrace`) 존재 유무를 긍정문으로 기술한다.
-3. **상태(State)와 질문(Questions)의 엄격한 분리**: 디컴파일러 의사코드, 심볼 이름, Xref 문자열은 오직 `state`에만 넣고, `questions`에는 순수한 평가 기준(Criteria)만 작성한다.
-4. **Score 척도는 '정도'가 아닌 '구체적 상황' 기술**: "품질 우수/미흡" 대신 "스트립 심볼 및 고립 블록", "완전한 CFG 및 인라인 문자열 식별" 등 관찰 가능한 기술 상태로 등급을 나눈다.
-5. **Choice 선택지 경계 분리**: 카테고리 간 중복이 없도록 `unrelated_utility`를 명시적 캐치올(Catch-all)로 둔다.
+<a id="31-5대-질문-설계-원칙-적용"></a>
 
-### 3.2 HTTP API 페이로드 (JSON 계약)
+### 3.1 질문을 작고 구체적으로 만들기
 
-Jev 엔드포인트(`POST /v1/systemone`)로 전달되는 표준 역공학 스크리닝 요청 페이로드이다.
+1. 한 질문에는 한 가지 판단을 담는다. 복잡한 알고리즘을 복원하라고 요구하지 않는다.
+2. "중요한가?"보다 코드 조각에서 관찰할 수 있는 역할을 구체적으로 묻는다.
+3. 분석 결과는 `state`에, 판정 기준은 `questions`에 넣는다.
+4. Score 단계는 막연한 좋고 나쁨이 아니라 입력에서 확인할 수 있는 상태로 설명한다.
+5. 선택지에 맞지 않거나 정보가 부족한 경우도 남긴다. 한 함수에 여러 역할이 섞일 수 있음을 고려한다.
+
+다음 예시에서 `crypto`는 암호화 관련 후보일 뿐 서명 기능의 증거가 아니다. 안티 분석 징후가 낮게 나와도 안전하다는 뜻은 아니다. 어떤 판단이든 제공된 코드 조각의 범위를 벗어나 확정할 수 없다.
+
+<a id="32-http-api-페이로드-json-계약"></a>
+
+### 3.2 HTTP 요청 예시
+
+다음은 TypeSafe의 `POST https://api.typesafe.ai/v1/systemone` 요청 형식을 따른 **가상 입력**이다. 실제 호출에는 API 키를 Bearer 인증으로 전달해야 한다. Score의 `criteria`는 낮은 단계부터 순서대로 적는 배열이다.[^2]
 
 ```json
 {
   "model": "jev-latest",
-  "state": "Function: sub_14002a910\nSymbols: [\"bcrypt.dll\", \"BCryptEncrypt\", \"pbSecret\"]\nCFG Blocks: 14\nDisassembly Snippet:\n  mov rcx, [rsp+40h]\n  call cs:BCryptOpenAlgorithmProvider\n  test eax, eax\n  js loc_error\n  call cs:BCryptGenerateSymmetricKey",
+  "state": "Function: sub_14002a910\nDisassembly snippet:\n  call BCryptOpenAlgorithmProvider\n  call BCryptGenerateSymmetricKey",
   "questions": {
-    "target_subsystem": {
+    "subsystem": {
       "type": "choice",
-      "instructions": "디컴파일된 어셈블리 및 의사코드 스니펫이 수행하는 주요 서브시스템 역할을 분류하시오.",
+      "instructions": "이 코드 조각에서 가장 직접적으로 보이는 역할은 무엇인가?",
       "criteria": {
-        "crypto_signature": "암호화 알고리즘 호출, 대칭/비대칭 키 생성, 해시 서명, 토큰 검증을 직접 처리함.",
-        "network_transport": "HTTP/WebSocket 소켓 통신, 직렬화/역직렬화, 원격 RPC 엔드포인트 디스패치를 처리함.",
-        "storage_persistence": "로컬 SQLite, 레지스트리, 파일 시스템 I/O, 캐시 디스크 저장을 수행함.",
-        "ui_presentation": "DOM 조작, 윈도우 렌더링, 이벤트 리스너 바인딩, 컴포넌트 라이프사이클 처리함.",
-        "unrelated_utility": "단순 메모리 복사, 산술 래퍼, 문자열 길이 계산 등 특정 비즈니스 서브시스템에 귀속되지 않는 공통 유틸리티."
+        "crypto": "암호화 API 또는 키 관련 처리",
+        "network": "네트워크 연결 또는 요청 전송",
+        "storage": "파일 또는 데이터베이스 접근",
+        "other_or_unclear": "다른 역할이거나 조각만으로 알 수 없음"
       }
     },
     "evidence_fidelity": {
       "type": "score",
-      "instructions": "REA가 추출한 함수 의사코드 및 심볼의 역공학 분석 충실도 수준을 평가하시오.",
-      "criteria": {
-        "0": "심볼이 전무하고 블록 간 분기 주소가 미해결되어 제어 흐름을 복원할 수 없는 상태.",
-        "1": "스트립된 바이너리 상태이나 기본 CFG 블록 연결과 시스템 라이브러리 IAT 임포트는 식별 가능한 상태.",
-        "2": "핵심 로컬 변수 타입, 명시적 문자열 Xref, 내부 서브루틴 호출 트리가 완전히 보존된 상태.",
-        "3": "원본 소스맵 매핑 또는 심볼릭 디버깅 정보가 결합되어 원형 C/TS 수준으로 가독성을 확보한 상태."
-      }
+      "instructions": "제공된 코드 조각에서 역할을 파악할 단서가 어느 정도 보이는가?",
+      "criteria": [
+        "의미를 추정할 만한 호출이나 이름이 보이지 않음",
+        "일부 호출이나 이름이 보이지만 역할을 판단하기 어려움",
+        "역할과 직접 관련된 호출이나 이름이 보임"
+      ]
     },
-    "has_anti_analysis": {
+    "anti_analysis": {
       "type": "noul",
-      "instructions": "해당 함수 내에 안티 디버깅, 프로세스 무결성 검증(Checksum), 또는 동적 후킹 탐지 로직이 포함되어 있는가?"
+      "instructions": "제공된 조각에 안티 디버깅이나 무결성 검사 징후가 보인다."
     }
   }
 }
 ```
 
+Score는 각 단계의 확률을 반영한 위치라 소수일 수 있다. 이 점수는 입력 조각에 대한 모델 판단이지, REA의 실제 관찰 범위나 디컴파일 완전성을 보증하지 않는다. 그 정보는 원래 Evidence의 가용성과 한계에서 확인한다.
+
 ### 3.3 Python SDK 선언
 
-TypeSafe 공식 SDK(`typesafe-sdk`)를 사용한 질문 및 루브릭 선언이다.
+[공식 Python SDK](https://docs.typesafe.ai/introduction/quickstart.md)는 `typesafe-sdk` 패키지의 `typesafe_sdk` 모듈을 사용한다. Python 3.10 이상, 패키지 설치, `TYPESAFE_API_KEY` 환경변수가 필요하다. 아래는 위와 같은 가상 조각에 질의하는 예시다. **실제 REA 결과를 가져오거나 연결하지 않는다.**
 
 ```python
-from typesafe import SystemOne, Choice, Score, Noul
+from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
 
-client = SystemOne()
-
-# REA 함수 스크리닝을 위한 타입화된 질문 세트 정의
-REVERSE_ENGINEERING_RUBRIC = {
+state = (
+    "Function: sub_14002a910\n"
+    "Disassembly snippet:\n"
+    "  call BCryptOpenAlgorithmProvider\n"
+    "  call BCryptGenerateSymmetricKey"
+)
+questions = {
     "subsystem": Choice(
-        instructions="디컴파일된 의사코드 스니펫의 주요 서브시스템 역할을 분류하시오.",
+        instructions="이 코드 조각에서 가장 직접적으로 보이는 역할은 무엇인가?",
         criteria={
-            "crypto_signature": "암호화 알고리즘 호출, 대칭/비대칭 키 생성, 해시 서명 검증.",
-            "network_transport": "HTTP/소켓 I/O, 페이로드 패킷 직렬화, 원격 RPC 처리.",
-            "storage_persistence": "로컬 SQLite, 파일 I/O, 디스크 캐시 입출력.",
-            "ui_presentation": "렌더링, 뷰 이벤트, IPC 채널 프론트엔드 연동.",
-            "unrelated_utility": "메모리 연산, 단순 포인터 계산 등 일반 유틸리티.",
-        }
+            "crypto": "암호화 API 또는 키 관련 처리",
+            "network": "네트워크 연결 또는 요청 전송",
+            "storage": "파일 또는 데이터베이스 접근",
+            "other_or_unclear": "다른 역할이거나 조각만으로 알 수 없음",
+        },
     ),
-    "fidelity": Score(
-        instructions="증거 충실도 및 디컴파일 제어 흐름 완성도 수준을 판정하시오.",
-        criteria={
-            0: "심볼 전무 및 간접 점프 미해결로 제어 흐름 파악 불가.",
-            1: "스트립 바이너리이나 기본 CFG 블록과 외부 임포트 API 식별 가능.",
-            2: "명시적 문자열 Xref와 서브루틴 호출 트리가 온전히 보존됨.",
-            3: "소스맵 또는 완전한 디버그 심볼이 결합되어 원형 복원 수준임.",
-        }
+    "evidence_fidelity": Score(
+        instructions="제공된 코드 조각에서 역할을 파악할 단서가 어느 정도 보이는가?",
+        criteria=[
+            "의미를 추정할 만한 호출이나 이름이 보이지 않음",
+            "일부 호출이나 이름이 보이지만 역할을 판단하기 어려움",
+            "역할과 직접 관련된 호출이나 이름이 보임",
+        ],
     ),
-    "anti_tamper": Noul(
-        instructions="안티 디버깅, 패킹 루틴, 또는 런타임 무결성 체크 코드가 존재하는가?"
+    "anti_analysis": Noul(
+        instructions="제공된 조각에 안티 디버깅이나 무결성 검사 징후가 보인다."
     ),
 }
+
+with TypeSafeClient(model="jev-latest") as client:
+    response = client.system_one(state=state, questions=questions)
+
+subsystem = response.choices["subsystem"]
+print(subsystem.choice, subsystem.probabilities)
+print(response.scores["evidence_fidelity"].score)
+print(response.nouls["anti_analysis"].noul)
 ```
+
+전송한 `state`는 외부 API에 전달된다. 실제 증거를 쓰기 전에는 코드, 경로, 토큰과 개인정보를 검토하고 조직 정책과 제공자의 데이터 처리 조건을 확인하자.
 
 ---
 
-## 4. 결정론적 호스트 제어와 라우팅 쿡북
+<a id="4-결정론적-호스트-제어와-라우팅-쿡북"></a>
 
-TypeSafe의 핵심 원칙은 **"제어 흐름은 코드가 쥐고, AI는 타입화된 스마트 스위치문으로 격하한다"**이다. 전체 오케스트레이션은 파이썬 호스트 코드가 담당하며, LLM에게 루프 제어권을 양도하지 않는다.
+## 4. 검토 우선순위를 정하는 예시
+
+호스트 코드가 분기 규칙을 갖고, Jev에는 제한된 질문만 맡기는 설계다. **같은 판정값에 같은 규칙을 적용하는 분기**는 정해져 있지만, 입력 수집이나 모델 판정의 정확성까지 결정론적으로 보장되는 것은 아니다.[^5]
+
+아래는 앞 절의 SDK 응답이 이미 준비되었다고 가정한 **개념 예시**다. REA에서 증거를 가져오는 실제 MCP 클라이언트, 호출 제한과 예외 처리는 포함하지 않는다. REA의 요약과 전체 증거를 연결하고 필요한 패싯을 조회하는 코드는 사용하는 도구 계약에 맞춰 별도로 작성해야 한다.
 
 ```python
-import asyncio
-from typing import Any, Dict, List
-from typesafe import SystemOne
-from rea_client import ReaSession  # REA MCP Python 바인딩 예시
+def prioritize_for_review(evidence_id, response):
+    subsystem = response.choices["subsystem"]
+    crypto_probability = subsystem.probabilities.get("crypto", 0.0)
 
-client = SystemOne()
+    # 예시 임계값: 검증된 정확도나 안전 기준이 아니다.
+    if subsystem.choice == "crypto" and crypto_probability >= 0.80:
+        priority = "first"
+    else:
+        priority = "later"  # 제외가 아니라 이후 검토 대상으로 보관
 
-async def filter_candidate_functions(
-    session: ReaSession, 
-    function_addrs: List[str]
-) -> List[Dict[str, Any]]:
-    """
-    REA를 통해 추출한 함수 50~100개를 Jev로 Speculative Fan-Out 병렬 평가한 뒤,
-    보정된 확률 임계값을 충족하는 핵심 타깃만 선별한다.
-    """
-    # 1. REA 증거 원장에서 함수별 요약 의사코드 및 심볼 추출
-    dossiers = await asyncio.gather(*[
-        session.analyze_function(addr=addr, facets=["pseudocode", "strings_names", "cfg"])
-        for addr in function_addrs
-    ])
-
-    # 2. Jev 병렬 단일 패스 질의 (Speculative Fan-Out)
-    # 50개 함수 평가가 단일 배치/동시성 요청으로 수백 ms 내에 완료된다.
-    eval_tasks = [
-        client.evaluate_async(
-            state={
-                "address": d.address,
-                "symbols": d.normalized_result.strings_names,
-                "cfg_block_count": len(d.normalized_result.cfg.blocks),
-                "pseudocode_snippet": d.normalized_result.pseudocode[:1500]
-            },
-            questions=REVERSE_ENGINEERING_RUBRIC
-        )
-        for d in dossiers
-    ]
-    eval_results = await asyncio.gather(*eval_tasks)
-
-    # 3. 호스트 코드의 결정론적 임계값 분기 (Deterministic Routing)
-    escalated_targets = []
-    for dossier, res in zip(dossiers, eval_results):
-        # 암호화 서브시스템 확률 >= 0.80, 충실도 >= 2, 안티디버그 미탐지
-        is_crypto = res.subsystem.choice == "crypto_signature"
-        crypto_prob = res.subsystem.probabilities.get("crypto_signature", 0.0)
-        high_fidelity = res.fidelity.score >= 2
-        no_anti_tamper = res.anti_tamper.prob < 0.20
-
-        if is_crypto and crypto_prob >= 0.80 and high_fidelity and no_anti_tamper:
-            escalated_targets.append({
-                "address": dossier.address,
-                "confidence": crypto_prob,
-                "evidence_id": dossier.evidence_id,
-                "dossier": dossier
-            })
-
-    return escalated_targets
+    return {
+        "evidence_id": evidence_id,
+        "priority": priority,
+        "choice": subsystem.choice,
+        "probabilities": subsystem.probabilities,
+        "anti_analysis_probability": response.nouls["anti_analysis"].noul,
+    }
 ```
 
-이렇게 선별된 1~2개의 타깃에 대해서만 Claude Code나 Codex 같은 프론티어 에이전트 도구를 호출한다. 그때 요청하는 것은 `"이 함수의 암호화 서명 알고리즘을 TypeScript 표준 WebCrypto 코드로 재작성하라"`는 식의 고부담 생성 작업이다.
+사람은 우선순위가 높은 후보부터 원본 Evidence, 호출자와 데이터 흐름을 살펴보고, 낮은 후보에서도 놓친 사례가 없는지 확인한다. 필요하면 생성형 모델에 구현 초안을 요청할 수 있지만 원본과 동등한지 테스트해야 한다. **안티 분석 확률이 낮다는 이유로 대상 실행이나 후킹을 자동 승인해서는 안 된다.**
+
+REA의 정적 분석은 파일을 읽지만 런타임 관찰은 대상을 실행하거나 상호작용할 수 있다. 특히 [프로세스 캡처](https://github.com/morluto/rea/blob/d41d1032d959733c731b61020f16a3f9f2f6dbd0/docs/guides/runtime/process-capture.md)는 현재 사용자 권한과 환경으로 실행되며 샌드박스가 아니다. 승인된 대상만 격리된 환경에서 다루고, 파일·네트워크 접근과 비밀정보 노출을 제한하자.
 
 ---
 
-## 5. 정량적 실측 비교 (The Receipts)
+<a id="5-정량적-실측-비교-the-receipts"></a>
+<a id="the-receipts"></a>
+## 5. 시간과 비용을 비교하는 방법
 
-### 5.1 22개 계약 모듈 Jevify 실측 결과
+<a id="51-22개-계약-모듈-jevify-실측-결과"></a>
+<a id="jevify--"></a>
+### 5.1 후보 분류의 품질 확인
 
-실제 `morluto/rea` 저장소의 핵심 계약(Contracts) 22개 모듈을 대상으로 실측을 진행했다. 모델은 `openrouter/typesafe/jev-1.14-20261014`를 활용해 배치 판정(`judge_batch`)을 수행했다. 도출된 정량적 수치는 다음과 같다.
+분류를 도입하기 전에 분석 대상에서 사람이 확인한 정답 집합을 준비하자. 암호화 관련 후보를 얼마나 정확히 찾았는지뿐 아니라, 실제 관련 함수 중 얼마나 놓쳤는지도 살펴봐야 한다. 전자는 **정밀도**, 후자는 **재현율**로 점검할 수 있다. 함수별 정답과 근거, 분석하지 못한 영역을 함께 기록해야 수치를 해석할 수 있다.
 
-- **처리 건수**: 22 / 22개 계약 모듈 전수 처리
-- **총 소요 시간**: **0.8초** (단일 패스 병렬 처리)
-- **총 발생 비용**: **`$0.0016`** (원화 약 2.2원)
-- **스키마 오류율**: **0.0%** (모든 응답이 Choice, Bool, Score 스펙 100% 준수)
-- **모달리티 분류 분포**: Web/JS 6건, Native Binary 5건, Managed/Mobile 5건, Session/Evidence 3건, Network Capture 3건
-- **동적 런타임 요구 판정**: 정적 분석 전용 16건, 동적 관찰 요구 6건
+<a id="52-전수-생성형-호출-vs-rea--jev-하이브리드-비교"></a>
 
-모듈의 역할과 동적 실행 필요성도 오류 없이 분류해냈다.
+### 5.2 전체 분석과 후보 선별 비교
 
-### 5.2 전수 생성형 호출 vs REA + Jev 하이브리드 비교
+동일한 대상과 목표로 전체 생성형 분석과 후보 선별 방식을 비교하되, REA 분석·Jev 호출·후속 생성·사람의 검토 시간을 모두 포함한다. 요청 수, 입력·출력 토큰, 실제 적용 요금, 오류와 재시도, 놓친 후보를 함께 기록하자. 선별이 빨라도 필요한 함수를 자주 놓치면 좋은 결과라고 할 수 없다.
 
-함수 50개를 포함하는 일렉트론 애플리케이션 번들을 역공학 분석할 때의 접근 방식별 비교이다.
-
-| 평가 항목 | 순수 자율 생성 에이전트 (Claude 3.5 Sonnet) | REA + TypeSafe Jev 하이브리드 파이프라인 | 개선 효과 |
-|---|---|---|---|
-| **제어 아키텍처** | 비결정론적 ReAct 텍스트 루프 | 코드-퍼스트 호스트 제어 + System 1/2 분리 | 통제력 확보 |
-| **스크리닝 소요 시간** | 42.5초 (순차 추론 및 CoT 디코딩) | **1.8초** (REA 요약 + Jev 병렬 평가) | **23.6배 단축** |
-| **API 소모 비용 (50개 함수)** | `$1.45` (입력 450K 토큰 + 출력 생성) | **`$0.004`** (`$0.042`/1M 기준 단일 패스) | **99.7% 절감** |
-| **JSON 스키마 오류율** | 4.0% (마크다운 백틱 및 부가 설명 혼입) | **0.0%** (API 차원 타입 강제) | 파싱 재시도 제로 |
-| **의사결정 투명성** | 텍스트 서술 사후 해석 | **보정된 확률(0.0~1.0)과 척도 직접 획득** | 객관적 임계값 적용 |
-| **환각(Hallucination) 위험** | 존재하지 않는 임포트/함수 추측 | REA 증거 원장 기반 사실 검증 강제 | 환각 제거 |
+실행 기록이나 정답 검증이 없는 절감률·지연 시간·오류율은 의사결정의 근거로 삼지 않아야 한다.
 
 ---
 
-## 6. 엔지니어링 한계와 트레이드오프 (Honest Tradeoffs)
+<a id="6-엔지니어링-한계와-트레이드오프-honest-tradeoffs"></a>
 
-어떤 아키텍처도 무결할 수는 없으며, Jev와 REA의 결합 역시 명확한 한계를 인식하고 설계해야 한다.
+## 6. 도입 전 확인할 한계
 
-### 6.1 비생성형 모델의 본질적 한계
+<a id="61-비생성형-모델의-본질적-한계"></a>
 
-Jev는 분류와 확률 보정에 특화된 시스템 1 모델이다.
+### 6.1 Jev가 맡을 수 없는 작업
 
-- **코드 생성 및 재구성 불가**: Jev는 C++ 어셈블리를 가독성 높은 Python 코드로 변환하거나 AST를 새로 합성할 수 없다. 이 작업은 반드시 시스템 2(프론티어 LLM)에 위임해야 한다.
-- **복합 기호 실행(Symbolic Execution)의 부재**: 동적 분기 조건($x^2 + y = 42$)을 푸는 제약 조건 해결(SMT Solver)은 LLM이나 Jev 모두 불가능하다. 따라서 Z3나 angr 같은 특수 심볼릭 엔진이 보계(Complement)로 필요하다.
+Jev는 질문에 대한 구조화된 판정에 쓰인다. C++ 어셈블리를 Python 코드로 재구성하는 작업이나 긴 추론을 필요로 하는 분석은 별도의 도구나 사람이 맡아야 한다. 생성형 모델이 구현 초안을 만들 수 있지만 그것만으로 정확성이 보장되지는 않는다.
 
-### 6.2 타입 안정성과 판정 무오류성의 분리
+복잡한 분기 조건을 체계적으로 검토하려면 Z3나 angr 같은 제약 해결·심볼릭 실행 도구가 도움이 될 수 있다. 도구마다 지원 범위와 한계가 있으므로 결과는 별도로 검증해야 한다.
 
-**타입 안정성이 판정의 무오류성을 의미하지는 않는다.**
-- Jev가 `crypto_signature` 라벨을 0.92의 확신도로 반환하고 스키마 오류가 0%라 하더라도, 해당 함수가 실제로는 단순 난수 발생기(PRNG) 래퍼일 수 있다.
-- 따라서 임계값(Threshold) $P \ge 0.80$을 고정 상수로 맹신하지 말고, 사내 보유 바이너리 데이터셋(Hold-out set)에서 정밀도(Precision)와 재현율(Recall) 곡선을 사전 튜닝해야 한다.
+<a id="62-타입-안정성과-판정-무오류성의-분리"></a>
 
-### 6.3 정적 증거와 동적 런타임의 불일치
+### 6.2 정해진 형식은 정답을 보장하지 않는다
 
-REA의 MCP 계약 문서에도 명시되어 있듯, 정적 아티팩트의 일치성이 런타임 동작의 동일성을 보증하지는 않는다. 패킹(Packing)되거나 가상화(Virtualization)된 난독화 바이너리의 경우, 정적 어셈블리 의사코드만으로는 Jev의 판정이 왜곡될 수 있다. 따라서 반드시 REA의 동적 관찰 도구(V8 Inspector, Frida, GDB) 트레이스를 병행 투입해야 한다.
+**타입이 맞는 응답도 틀릴 수 있다.** 예를 들어 Jev가 `crypto`에 높은 확률을 주더라도, 해당 함수가 요청 서명에 쓰인다는 뜻은 아니다. 확률은 모델의 판단이지 정답 보증이 아니며, Choice의 `confidence`는 확률 분포에서 계산되는 별도 값이다.
+
+예시의 `0.80`은 운영 기준이 아니다. 대상별로 사람이 검토한 별도의 평가 데이터에서 정밀도와 재현율을 측정하고, 놓친 후보와 불확실한 답을 검토할 절차를 마련해야 한다.
+
+<a id="63-정적-증거와-동적-런타임의-불일치"></a>
+
+### 6.3 정적 분석과 실행 관찰은 서로 다르다
+
+정적 분석은 파일에서 관찰한 내용이고, 런타임 관찰은 특정 조건에서 실제 실행하며 본 내용이다. 둘은 서로를 보완하지만 어느 한쪽이 모든 실행을 대변하지는 않는다. 패킹이나 난독화로 정적 결과가 불완전하다면, 권한과 격리 환경을 확보한 뒤 필요한 범위에서 동작을 관찰하고 조건과 한계를 기록하자.
 
 ---
 
 ## 7. 정리하며
 
-소프트웨어 역공학은 고도의 집중력과 시스템 지식을 요구한다. 모든 과정을 비결정론적 생성형 모델에 위임하는 대신, 증거 수집과 선별, 재구성의 역할을 나눌 수 있다.
+역공학 결과를 더 신뢰할 수 있게 하려면 증거 수집, 후보 선별, 검증의 역할을 나누는 것이 중요하다.
 
-- **REA**는 디컴파일러와 관찰 도구의 결과를 정규화된 **EvidenceLedger** 인터페이스로 제공한다.
-- **TypeSafe Jev**는 수천 개의 증거 파편을 선별하는 **타입화된 시스템 1 스크리닝 계층**을 담당한다.
-- **호스트 코드**는 결정론적 임계값 분기를 제어한다. 프론티어 생성 모델은 선별하고 검증한 소수의 타깃을 재구성한다.
+- **REA**는 분석 도구를 연결하고 관찰 결과와 한계를 Evidence로 남긴다.
+- **Jev**는 제공된 조각에 대한 분류와 확률을 반환할 수 있지만, 통합은 별도로 구현해야 한다.
+- **사람**은 원본 증거와 누락된 맥락을 확인하고, 실행 관찰이나 재구성이 필요할 때 권한과 안전을 검토한다.
 
-TypeSafe의 접근에서는 코드가 제어 흐름을 맡고, 판정 모델은 좁고 명확한 질문에 답한다. 역공학 파이프라인에서도 이 역할 분리를 적용할 수 있다.
+호스트 코드가 판정 결과를 어떻게 사용할지 정할 수는 있어도, 모델의 판단이나 재구성 결과의 정확성을 대신 보증하지는 않는다.
 
 ---
 
 ## References
 
 [^1]: morluto/rea GitHub Repository: *REA — Reverse Engineer Anything with agents, from app behavior down to native binaries* (2026). [https://github.com/morluto/rea](https://github.com/morluto/rea)
-[^2]: TypeSafe AI Official Documentation: *Jev Jaggedness & Question Design Guide* (2026). [https://docs.typesafe.ai](https://docs.typesafe.ai)
-[^3]: ingu627.github.io: *비생성형 AI 모델 Jev 살펴보기: System One 아키텍처와 LLM 평가의 새로운 패러다임* (2026). [/agent/jev-system-one-decision-model/](/agent/jev-system-one-decision-model/)
-[^4]: REA Architecture & MCP Runtime Contracts Reference: *Evidence-First Tool Result Guarantees* (2026). [https://rea.tools/guides/](https://rea.tools/guides/)
-[^5]: TypeSafe AI Official Blog: *Stop Paying for Tokens When You Need Decisions: Kahneman's System 1 for Code-First Agents* (2026). [https://typesafe.ai/blog](https://typesafe.ai/blog)
+[^2]: TypeSafe AI, [Quick start](https://docs.typesafe.ai/introduction/quickstart.md), [Score](https://docs.typesafe.ai/primitives/score.md), [Confidence](https://docs.typesafe.ai/confidence.md).
+[^3]: ingu627.github.io: *Jev System One 결정 모델: 선택적 제어부터 API 프리미티브와 평가 한계까지*. [/agent/jev-system-one-decision-model/](/agent/jev-system-one-decision-model/)
+[^4]: REA, [MCP runtime contracts](https://github.com/morluto/rea/blob/d41d1032d959733c731b61020f16a3f9f2f6dbd0/docs/reference/mcp-contracts.md).
+[^5]: TypeSafe AI, [How to build with System One](https://docs.typesafe.ai/concepts/how-to-build-with-system-one.md).

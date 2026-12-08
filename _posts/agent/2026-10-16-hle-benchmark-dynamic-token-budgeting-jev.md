@@ -1,125 +1,81 @@
 ---
 layout: single
-title: "Humanity's Last Exam(HLE) 시대, 추론 토큰 파산을 막는 동적 예산 라우팅: System One(Jev)과 하이브리드 추론의 결합"
-excerpt: "SWE-bench Verified가 97%로 포화되며 정적 문제은행의 시대가 끝났다. Humanity's Last Exam(HLE)에서 문항당 최대 8.8만 개의 추론 토큰이 폭발하는 2026년, 비생성형 System One(Jev)으로 불확실성을 사전 계측하고 하이브리드 사고 예산(N)을 동적 할당하여 비용과 지연 시간을 70% 이상 절감하는 아키텍처를 정리한다."
+title: "HLE와 동적 추론 예산: Jev 판정으로 요청마다 토큰 예산 나누기"
+excerpt: "HLE가 측정하는 능력과 추론 토큰의 의미를 살펴보고, Jev의 사전 판정으로 요청별 추론 예산을 조절하는 설계와 검증 방법을 정리한다."
 categories: [agent]
 tags: [agent, hle, benchmark, jev, typesafe-ai, test-time-compute, token-budget, 정리, 설명]
 toc: true
 toc_sticky: true
 sidebar_main: true
 date: 2026-10-16
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-09
 use_math: true
 ---
 
 ## 이 글을 30초에 파악하기
 
-> **한 줄로** — AI가 문제를 풀 때 질문 난이도를 먼저 측정하고 생각할 분량을 배정해, 무조건 길게 추론하면서 비용과 시간이 불어나는 문제를 해결하는 구조를 다룬다.
+AI 모델이 문제를 잘 푸는지 확인하는 것과, 답을 얻기까지 얼마나 많은 계산을 쓰는지 확인하는 것은 다른 일이다. 이 글은 전문가 수준의 학술 문제를 모은 **HLE**를 살펴본 뒤, 요청마다 추론 예산을 다르게 배정하는 설계를 제안한다.
 
-**읽고 나면 알게 되는 것**
+흐름은 간단하다. **요청과 문맥을 관찰 → Jev로 작업 유형과 추론 필요성을 판정 → 판정 결과에 따라 생성 모델의 예산을 선택**한다. 예산을 크게 잡을수록 반드시 정답률이 오르는 것은 아니며, 여기의 Jev 연계는 검증된 성능 결과가 아니라 실험할 설계 가설이다.
 
-- 기존 코딩 벤치마크가 한계에 부딪힌 이유와 최신 시험(HLE)에서 AI가 왜 수만 개의 생각 토큰을 쏟아붓는지
-- 질문을 생성형 AI에 바로 넘기지 않고 가벼운 판정 모델(Jev)로 먼저 난이도를 재는 이유
-- 난이도 측정 결과로 생각 토큰 한도를 조절했을 때 비용과 응답 속도가 얼마나 개선되는지
+<a id="이런-분께--최신-추론형-ai를-서비스에-도입하려다-토큰-비용과-응답-지연으로-고민하는-개발자-처음-읽을-때는-22절의-토큰-폭발-실측과-31절의-2계층-아키텍처부터-살펴보고-구체적인-계산-코드가-필요할-때-4절을-보면-된다"></a>
 
-**용어 먼저 보기**
+<a id="1-swe-bench-verified의-포화와-벤치마크-패러다임-전환"></a>
 
-| 용어 | 한 줄 설명 | 이 글에서의 역할 |
-|---|---|---|
-| SWE-bench Verified | 실제 깃허브 문제를 AI가 얼마나 잘 고치는지 평가하던 시험 | 1장에서 기존 시험이 포화 상태에 도달했음을 보여주는 기준 |
-| HLE (Humanity's Last Exam) | 전문가들이 모여 출제한 최고 난도의 최신 AI 시험 | 2장에서 생각 토큰이 급증하는 배경으로 등장하는 평가 기준 |
-| 추론 토큰(Thinking Tokens) | AI가 최종 답을 내기 전 머릿속으로 논리를 풀 때 쓰는 생각 분량 | 2장과 5장에서 비용과 지연을 줄이기 위해 조절하는 핵심 대상 |
-| 하이브리드 추론 | 답을 내기 전 생각할 분량의 상한선을 사용자가 직접 숫자로 지정할 수 있는 AI 방식 | 3장에서 배정받은 예산 안에서만 생각을 수행하는 모델 |
-| Jev (System One) | 글을 길게 쓰지 않고 질문의 난이도를 수십 밀리초 만에 수치로 판정하는 경량 모델 | 3·4장에서 본 모델을 부르기 전 난이도를 재는 1차 계측기 |
-| 동적 사고 예산 | 질문의 난이도에 맞춰 AI가 생각할 토큰 분량을 가변적으로 배정하는 방법 | 이 글 전체를 관통하는 핵심 아키텍처 |
+## 1. SWE-bench Verified와 벤치마크의 한계
 
-**이런 분께** — 최신 추론형 AI를 서비스에 도입하려다 토큰 비용과 응답 지연으로 고민하는 개발자. 처음 읽을 때는 2.2절의 토큰 폭발 실측과 3.1절의 2계층 아키텍처부터 살펴보고, 구체적인 계산 코드가 필요할 때 4절을 보면 된다.
----
+<a id="11-97-수렴과-비용-파레토cost-latency-pareto의-부상"></a>
 
-2026년 대규모 언어 모델(LLM)과 에이전트 엔지니어링 생태계는 근본적인 지표의 세대교체를 겪었다. 모델의 기본 코딩 소양을 검증하던 HumanEval이 95% 이상으로 변별력을 잃었다. 2024년 8월 OpenAI가 공개했던 실제 GitHub 이슈 해결 벤치마크인 **SWE-bench Verified(500문항)**마저 상한선에 도달했다.
+### 1.1 점수와 비용을 함께 보기
 
-이제 업계의 관심은 "모델이 문제를 풀 수 있는가"라는 이진 판정(Binary Resolution)이 아니다. 대신 **"문제를 풀기 위해 테스트 타임 연산(Test-Time Compute)과 추론 토큰(Reasoning Tokens)을 얼마나 소모하는가"**라는 질문이 중심에 섰다.
+**SWE-bench Verified**는 실제 GitHub 이슈를 해결하도록 모델에 코드를 수정하게 한 뒤 테스트 통과 여부로 평가하는 500개 과제의 집합이다.[^5] 모델 비교에서는 해결률뿐 아니라 실행 환경, 재시도 횟수, 모델 호출 비용과 지연 시간도 함께 봐야 한다. 비슷한 점수라도 이를 얻는 방법과 비용이 다를 수 있기 때문이다.
 
-국제 학술지 Nature에 공식 등재된 차세대 최고 난도 벤치마크 **Humanity's Last Exam (HLE)**[^1]의 실측 데이터를 살펴본다. 이어 무분별한 추론 토큰 폭발을 막기 위해 TypeSafe AI의 비생성형 System One 모델인 **Jev**[^2][^4]를 결합한다. 그렇게 구성한 **동적 사고 예산 라우팅(Dynamic Reasoning Budgeting)** 아키텍처를 정리한다.
+특정 리더보드의 높은 점수만으로 모든 코딩 평가가 포화되었다고 결론 내릴 수는 없다.
 
----
+<a id="12-정적-문제은행의-종언과-openai의-보고-중단"></a>
 
-## 1. SWE-bench Verified의 포화와 벤치마크 패러다임 전환
+### 1.2 공개 문제와 OpenAI의 보고 중단
 
-### 1.1 97% 수렴과 비용 파레토(Cost-Latency Pareto)의 부상
+공개된 문제와 해답이 모델의 학습 데이터에 포함되는 **데이터 오염**이 있으면, 점수가 새로운 문제 해결 능력을 얼마나 반영하는지 판단하기 어려워진다. 테스트가 올바른 수정까지 거부할 수도 있다.
 
-2025년 초 DeepSeek-R1(49.2%)과 OpenAI o1-preview(64.6%)가 각축을 벌이던 SWE-bench Verified다. 이 벤치마크는 2026년 9월 1일 기준 Vals.ai 리더보드(Mini-SWE-agent 하네스)에서 상한선에 도달했다.
+OpenAI는 2026년 2월 SWE-bench Verified에 대해 두 문제를 보고하고, 자사 점수 발표를 중단하면서 SWE-bench Pro를 권장했다.[^5] 이는 OpenAI의 분석과 결정이지 모든 리더보드가 종료되었다는 뜻은 아니다. 다른 벤치마크도 과제와 채점 방식에 맞춰 해석해야 한다.
 
-| 모델 명칭 | 해결률 (% Resolved) | 테스트당 소요 비용 | 소요 시간 (평균) | 비고 |
-|---|---|---|---|---|
-| **Claude Opus 5** | **97.00%** | $1.29 / test | 9분 37초 | 최고 해결률 |
-| **DeepSeek V4 Pro 0813** | **96.40%** | **$0.10 / test** | **4분 00초** | **비용 13배 절감** |
-| **GPT-5.6 Sol** | **96.20%** | $1.15 / test | 8분 15초 | 상위 3위권 |
-| **Grok 4.6** | 95.60% | $0.78 / test | 6분 50초 | xAI 주력 |
-| **GPT-5.6 Luna** | 93.00% | $0.04 / test | 3분 45초 | 초저비용 고효율 |
-| **DeepSeek V4 Flash 0731** | 88.80% | **$0.01 / test** | **3분 22초** | 테스트당 1센트 |
+<a id="2-humanitys-last-examhle과-추론-토큰-폭발-실측"></a>
 
-상위 모델 간의 정확도 격차가 1%p 이내로 좁혀진 반면, 해결 비용은 테스트당 $0.10에서 $1.29까지 **13배의 격차**를 보이고 있다.
-
-### 1.2 정적 문제은행의 종언과 OpenAI의 보고 중단
-
-이러한 점수 인플레이션 이면에는 데이터 오염(Contamination)과 과적합(Overfitting)이라는 치명적인 결함이 존재한다. 
-
-- Epoch AI는 2026년 2월 SWE-bench Verified에 공식적으로 '결함 있음(Flawed)' 등급을 부여했다.
-- OpenAI는 공식 벤치마크 보고서에서 SWE-bench Verified 점수 게재를 전면 중단(Halted reporting)했으며, 주요 리더보드 역시 아카이브 절차에 들어갔다.
-
-정적 문제은행에 대한 사전/사후 학습만으로는 실제 프로덕션 엔지니어링 역량을 더 이상 변별할 수 없게 된 것이다.
-
----
-
-## 2. Humanity's Last Exam(HLE)과 추론 토큰 폭발 실측
+## 2. Humanity's Last Exam(HLE)과 추론 계산량
 
 ### 2.1 HLE의 데이터셋 설계와 신뢰도(Confidence) 측정
 
-정적 벤치마크의 한계를 돌파하기 위해 Center for AI Safety(CAIS)와 Scale AI가 공동 개발한 시험이 있다. 2026년 1월 Nature에 등재된 **Humanity's Last Exam(HLE)**은 2,500개 문항으로 구성된다. 전 세계 500개 기관의 박사급 연구원 1,000명이 극한 난이도로 출제했다.
+CAIS와 Scale AI가 만든 **HLE**는 수학, 자연과학, 인문학 등 전문가가 작성한 학술 문제 2,500개로 구성된다.[^1] 객관식과 정답이 정해진 단답형이 있고, 일부는 텍스트와 이미지를 함께 이해해야 한다. 빠른 검색만으로 풀기 어렵게 설계했지만 검색으로 절대 풀 수 없다는 보장은 아니다.
 
-- **Google-Proof 설계**: 단순 웹 검색이나 암기식 검색으로는 절대 풀 수 없는 복합 수학(41%), 생물의학(11%), 컴퓨터과학/AI(10%), 물리학(9%) 문제로 구성.
-- **멀티모달 비중 (14%)**: 다이어그램, 복합 위상도, 생물학 구조도 분석 필수.
-- **완전 일치 단답형 (76%)**: 객관식 찍기를 방지하는 정밀 단답형.
-- **자체 신뢰도 점수 (0~100%) 출력 의무화**: 정답과 함께 자신의 확신도를 출력하도록 요구하여 모델의 **보정(Calibration) 능력과 메타인지**를 정량 평가.
+논문의 평가는 정답률과 함께 **보정(calibration)**을 살펴본다. 예를 들어 모델이 자신 있다고 말한 답들 중 실제 정답 비율이 그 확신도와 가까운지 확인한다. 다만 높은 HLE 점수가 곧 자율 연구나 실제 서비스 운영 능력을 입증하는 것은 아니다. 시험이 다루는 범위는 정답이 정해진 학술 문제다.[^1]
 
-### 2.2 8.8만 토큰 폭발: 문항당 추론 토큰 실측치
+<a id="단일-질문에-최대-88000개의-출력-토큰을-쓰는-사례가-관측된다-만약-엔터프라이즈-환경에서-모든-사용자-인바운드-쿼리를-최상위-추론-모드xhighmax로-직행시킨다면-단-며칠-만에-월간-api-예산이-바닥난다-p95-테일-레이턴시tail-latency가-30초1분-이상으로-치솟아-시스템이-마비된다"></a>
+<a id="22-88만-토큰-폭발-문항당-추론-토큰-실측치"></a>
 
-2026년 하반기 차세대 추론 모델들은 HLE에서 50~60%대의 정답률을 달성했다. Claude Opus 5.5가 61.4%, Claude Fable 5.1이 59.1%, Gemini 4 Argon이 57.1%, GPT-6 Astra가 54.7%다. 
+### 2.2 요청마다 달라지는 추론 토큰
 
-그러나 이 점수를 얻기 위해 모델이 소모하는 **사고 토큰(Thinking Tokens)**의 양은 상당하다. 문항 난이도와 상관없이 상위 추론 모드를 일괄 적용할 때 나타나는 출력 토큰 폭발 사례를 방지하기 위해, 사전 난이도 판정 기반의 동적 라우팅이 설계 가설로 제안된다.
+**추론 토큰**은 일부 모델이 최종 답변 전에 문제를 풀기 위해 생성하는 토큰이다. 최종 답변 토큰과 별도로 집계되거나 외부에 보이지 않을 수 있으며, 계량과 과금 방식은 제공자마다 다르다. 같은 모델이라도 질문과 문맥, 추론 설정, 도구 사용에 따라 생성량과 응답 시간이 달라질 수 있다. 예산 상한은 허용량이지 실제로 반드시 소비할 양이 아니다.
 
-*주의: 제안된 2-Tier 아키텍처는 설계 가설이며, Jev가 8.8만 토큰을 자동으로 차단한다는 벤더 보증 수치는 아니다. 실제 차단 효과와 한도는 하류 하이브리드 모델의 `budget_tokens` 파라미터 지원 여부, 모델별 최소 사고 예산(예: Claude API의 1,024 토큰 하한선), 그리고 프롬프트 난이도 오판단 시의 재시도 정책에 따라 달라진다.*
+HLE 논문은 평가한 추론 모델의 **전체 출력 토큰**을 길이별로 묶어 정답률을 비교했다. 해당 분석에서는 약 $2^{14}$ 토큰 부근에서 정답률이 정점에 이른 뒤 낮아지는 경향이 있었다.[^1] 이는 그 실험의 관찰이며, 모든 요청에 같은 상한이 최적이라는 인과적 증거나 일반 규칙은 아니다.
 
-Artificial Analysis의 계측 데이터에 따르면 최상위 추론 모드에서 관측된 문항당 토큰 소모는 다음과 같다:
+평가 기관별 수치도 조건을 살펴야 한다. 예를 들어 Artificial Analysis는 HLE의 텍스트 전용 부분집합을 평가하고, 문항당 출력 토큰을 추론과 답변으로 나누어 표시한다.[^6] 토큰 수만으로 서비스의 실제 지연이나 비용을 단정해서도 안 된다.
 
-- **Claude Opus 5.5 (max 모드)**: 문항당 평균 **35,000 ~ 36,000 토큰** 출력
-- **Qwen 3.8 Max**: 문항당 평균 **36,000 ~ 37,000 토큰** 출력
-- **Grok 4.7 (xhigh 모드)**: 문항당 평균 **51,000 ~ 52,000 토큰** 출력
-- **GLM-5.3 (max 모드)**: 문항당 평균 **52,000 ~ 53,000 토큰** 출력
-- **Claude Haiku 5.5 (max 모드)**: 문항당 **87,000 ~ 88,000 토큰** 생성
+<a id="3-해결책-system-onejev과-하이브리드-추론의-동적-결합"></a>
 
-단일 질문에 최대 88,000개의 출력 토큰을 쓰는 사례가 관측된다. 만약 엔터프라이즈 환경에서 모든 사용자 인바운드 쿼리를 최상위 추론 모드(xhigh/max)로 직행시킨다면, 단 며칠 만에 월간 API 예산이 바닥난다. p95 테일 레이턴시(Tail Latency)가 30초~1분 이상으로 치솟아 시스템이 마비된다.
----
+## 3. 설계 제안: System One(Jev)과 동적 추론 예산
 
-## 3. 해결책: System One(Jev)과 하이브리드 추론의 동적 결합
-
-2025년 2월 Claude 3.7 Sonnet에서 출발한 **하이브리드 추론(Hybrid Reasoning)** 모델들은 2026년 업계 표준으로 안착했다. 이 모델들은 API 수준에서 사고 예산(Thinking Budget) $N$을 1부터 128K 한도 내에서 직접 제어할 수 있는 파라미터를 제공한다.
-
-핵심 해법은 **"생성형 모델을 돌리기 전에, 비생성형 모델로 쿼리의 난이도와 불확실성을 먼저 계측하는 것"**이다.
+일부 생성 모델은 일반 응답과 확장 추론 중 선택하거나 추론량을 조절할 수 있다. 지원되는 방식은 모델과 API마다 다르다. **동적 예산 라우팅**은 모든 요청에 같은 한도를 주지 않고 사전 판정에 따라 설정을 달리하는 방법이다. 추론이 필요 없는 요청에 과한 예산을 배정하지 않으려는 시도이지, Jev가 모델의 토큰을 직접 제한하는 기능은 아니다.
 
 ### 3.1 2-Tier 동적 예산 할당 아키텍처
 
-1. **L1 프리필터링 계층 (System One: Jev)**: 비생성형 Jev 모델(`POST /v1/systemone`)에 사용자의 질문과 문맥을 전달한다. 단 70~150ms 만에 쿼리의 추론 복잡도(`Score`)와 도메인 카테고리(`Choice`), 고난도 다단계 추론 필요 여부(`Noul`)를 보정된 확률로 획득한다.
+1. **관찰**: 사용자 요청과 필요한 문맥을 준비한다. 질문이 짧더라도 관련 코드나 문서가 길고 복잡할 수 있다.
+2. **판정**: Jev의 `Choice`로 작업 유형, `Score`로 추론 깊이, `Noul`로 확장 추론이 유용할지에 대한 점수를 요청한다.[^2][^4] 이 값은 판정 모델의 추정치이지 정답이나 실제 필요한 토큰 수를 보장하지 않는다. 확률의 신뢰성도 서비스 데이터로 검증해야 한다.
+3. **예산 분기**: 애플리케이션이 판정값을 받아 낮음·중간·높음 등의 예산을 선택하고, 대상 모델이 지원하는 설정으로 변환해 호출한다. 예를 들어 간단한 조회에는 확장 추론을 끄고, 복잡한 코드 분석에는 더 높은 한도를 시험할 수 있다.
 
-2. **호스트 오케스트레이션 계층 (Deterministic Budget Calculator)**: Jev가 반환한 스코어와 신뢰도를 바탕으로 하이브리드 모델의 사고 토큰 예산 $N$을 수식 기반으로 계산한다.
-   - 단순 조회/단답 질문: $N = 0$ (즉시 표준 생성 모드).
-   - 중간 난이도: $N = 2,048 \sim 8,192$.
-   - 극한의 과학/수학 추론: $N = 32,768 \sim 64,000$.
+이 구조에는 Jev 호출 비용과 지연이 추가된다. 또한 사전 판정을 잘못하거나 높은 예산이 불필요할 수 있으므로 정확도·총비용·전체 지연을 함께 측정해야 한다.
 
-3. **L2 프론티어 하이브리드 추론 계층 (Claude Thinking / GPT-6)**: 할당된 $N$ 토큰 예산 내에서만 정밀하게 추론을 수행하여 과도한 토큰 소모를 방어한다.
-
-아래 그림은 같은 원리를 프로덕션 라우터에 구현한 vLLM Semantic Router의 캐스케이드다. 작은 판정 모델(Kai 0.6B)이 먼저 답하고, 확률이 임계값을 넘지 못할 때만 큰 모델(Vega 27B)로 승격한다. 그림의 모델 이름은 해당 프로젝트의 실험 구성이며, 이 글의 예산 계산은 Jev가 돌려준 판정 확률을 입력으로 쓴다.
+아래 그림은 비슷하게 작은 판정 모델이 먼저 평가하고 필요하면 큰 모델로 넘기는 vLLM Semantic Router의 캐스케이드다. 그림은 **모델 선택**의 예이고, 이 글의 제안은 판정값으로 **추론 예산**을 선택한다. 그림의 실험 결과를 Jev의 성능으로 해석하면 안 된다.
 
 ![2단 캐스케이드: 작은 판정 모델이 먼저 답하고 확률이 임계값을 넘지 못하면 큰 모델로 승격](/assets/images/agent/official-hle-benchmark-dynamic-token-budgeting-jev.webp)
 
@@ -131,115 +87,109 @@ Artificial Analysis의 계측 데이터에 따르면 최상위 추론 모드에�
 
 ## 4. 구현 쿡북: TypeSafe Jev 루브릭과 동적 예산 계산기
 
+다음 코드는 흐름을 보여주는 **설계 예제**다. `typesafe-sdk` 설치와 `TYPESAFE_API_KEY` 설정이 필요하다.[^2] 추론 예산 값과 분기 기준은 설명을 위한 임의의 값이며, 아직 정확도나 절감 효과를 검증한 값이 아니다. 예제는 Jev만 호출하고 생성 모델은 호출하지 않는다.
+
 ### 4.1 Jev 평가 루브릭 정의 (Python SDK)
 
+루브릭은 판정에 사용할 기준이다. `Score`는 0부터 순서대로 정의한 각 수준의 확률을 반영한 **실수 기대값**을 반환하므로 정수와 정확히 일치하는지 비교하지 않는다.[^2]
+
 ```python
-from typesafe import SystemOne, Choice, Score, Noul
+from typesafe_sdk import AsyncTypeSafeClient, Choice, Score, Noul
 
-client = SystemOne()
-
-# 질문 난이도 및 불확실성 계측을 위한 System One 루브릭
 BUDGET_ROUTING_RUBRIC = {
     "task_nature": Choice(
-        instructions="사용자 질의의 해결에 요구되는 주요 인지 작업 형태를 분류하시오.",
+        instructions="사용자 요청의 주요 작업 유형을 선택하세요.",
         criteria={
-            "factual_retrieval": "단순 사실 확인, 문서 검색 요약, 일반 상식 질의.",
-            "code_syntax_edit": "단일 함수 문법 수정, 보일러플레이트 작성, 간단한 리팩토링.",
-            "multi_step_reasoning": "다단계 논리 전개, 복합 조건 수학 풀이, 심층 시스템 아키텍처 설계.",
-            "open_ended_creative": "창작 글쓰기, 브레인스토밍, 감상 표현."
-        }
+            "factual_retrieval": "사실 확인이나 문서 검색",
+            "code_syntax_edit": "코드 수정",
+            "multi_step_reasoning": "여러 조건을 고려하는 분석이나 문제 해결",
+            "open_ended_creative": "창작이나 아이디어 제안",
+        },
     ),
     "reasoning_depth": Score(
-        instructions="정답 도출을 위해 요구되는 추론 사슬(Chain-of-Thought)의 심도 등급을 판정하시오.",
-        criteria={
-            0: "추론 불필요; 즉각적인 단답 또는 데이터베이스 조회로 해결 가능한 상태.",
-            1: "1~2단계의 조건 분기 또는 단일 모듈 내 논리 검증으로 해결 가능한 상태.",
-            2: "3~5단계의 가설 검증, 복합 수식 유도, 또는 교차 컴포넌트 종속성 분석이 필요한 상태.",
-            3: "HLE급 극한 난이도로 다단계 역추적, 반증 검증, 수만 토큰의 심층 숙고가 필수적인 상태."
-        }
+        instructions="요청과 문맥을 고려해 필요한 추론 깊이를 평가하세요.",
+        criteria=[
+            "단순 확인이나 조회",
+            "소수의 조건을 확인하는 간단한 분석",
+            "여러 조건이나 구성 요소를 함께 살피는 분석",
+            "복잡한 가설을 검토하고 반례를 확인하는 분석",
+        ],
     ),
     "requires_extended_thinking": Noul(
-        instructions="해당 입력이 환각 방지를 위해 수천 토큰 이상의 확장 사고 모드(Thinking Mode)를 반드시 요구하는가?"
-    )
+        instructions="이 요청을 해결할 때 확장 추론이 유용한가요?"
+    ),
 }
 ```
 
 ### 4.2 동적 사고 예산 계산 및 라우팅 코드
 
+이 예제에서는 `Score`의 실수 구간과 `Noul` 값을 함께 사용한다. 작업 유형은 관측용으로 반환하며, 예를 들어 창작이나 사실 확인이라고 해서 무조건 쉬운 요청으로 취급하지 않는다.
+
 ```python
-import math
-from typing import Dict, Any
+async def calculate_dynamic_thinking_budget(user_prompt: str) -> dict:
+    async with AsyncTypeSafeClient() as client:
+        result = await client.system_one(
+            state={"query": user_prompt},
+            questions=BUDGET_ROUTING_RUBRIC,
+        )
 
-async def calculate_dynamic_thinking_budget(user_prompt: str) -> Dict[str, Any]:
-    """
-    Jev 단일 패스 평가로 쿼리 난이도를 측정하고, 하이브리드 LLM의 사고 예산 N을 계산한다.
-    """
-    # 1. Jev 고속 스코어링 (소요 시간 ~100ms, 비용 $0.0001 미만)
-    eval_res = await client.evaluate_async(
-        state={"query": user_prompt},
-        questions=BUDGET_ROUTING_RUBRIC
-    )
+    depth = result.scores["reasoning_depth"].score
+    thinking_prob = result.nouls["requires_extended_thinking"].noul
+    task_type = result.choices["task_nature"].choice
 
-    depth_score = eval_res.reasoning_depth.score  # 0 ~ 3
-    thinking_prob = eval_res.requires_extended_thinking.prob  # 0.0 ~ 1.0
-    task_type = eval_res.task_nature.choice
+    # 예시 정책: 숫자와 경계는 실제 평가에 맞춰 조정한다.
+    if depth < 0.5 and thinking_prob < 0.5:
+        budget = 0  # 이 예제에서만 확장 추론을 끄라는 뜻
+    elif depth < 1.5:
+        budget = 1024
+    elif depth < 2.5:
+        budget = int(4096 + (16384 - 4096) * thinking_prob)
+    else:
+        budget = int(16384 + (65536 - 16384) * thinking_prob)
 
-    # 2. 결정론적 예산 수식 계산 (Exponential Scaling with Floor/Ceiling)
-    if depth_score == 0 or task_type in ["factual_retrieval", "open_ended_creative"]:
-        budget_tokens = 0  # Thinking 모드 비활성화 (지연 시간 0)
-    elif depth_score == 1:
-        budget_tokens = 1024
-    elif depth_score == 2:
-        # 확률에 비례하여 4K ~ 16K 동적 스케일링
-        budget_tokens = int(4096 + (16384 - 4096) * thinking_prob)
-    else:  # depth_score == 3 (극한 난이도)
-        budget_tokens = int(16384 + (65536 - 16384) * thinking_prob)
-
-    # 3. 프론티어 하이브리드 모델 호출 파라미터 구성
     return {
-        "model": "claude-3-7-sonnet-20250219",  # 또는 claude-opus-4-7-thinking
-        "thinking": {
-            "type": "enabled" if budget_tokens > 0 else "disabled",
-            "budget_tokens": budget_tokens
-        },
-        "max_tokens": max(4096, budget_tokens + 4096),
-        "metadata": {
-            "jev_depth": depth_score,
-            "jev_thinking_prob": round(thinking_prob, 3)
-        }
+        "thinking_budget": budget,
+        "task_type": task_type,
+        "depth_score": depth,
+        "extended_thinking_score": thinking_prob,
     }
 ```
 
+예를 들어 깊이 `2.1`과 `Noul` 값 `0.5`가 반환되면 중간 구간에서 **10,240**이라는 예산을 선택한다. 이는 계산을 보여주는 가상 입력일 뿐 해당 요청의 적정 예산이나 효과를 실측한 결과가 아니다. 실제 사용에서는 질문과 관련 문맥을 함께 전달하고, 반환값을 대상 모델의 설정으로 변환해야 한다.
+
+예를 들어 Claude의 수동 확장 추론을 지원하는 모델에서는 활성화할 때 `thinking.type`을 `enabled`로, `budget_tokens`를 선택한 양으로 설정한다. 이 모드에서 예산은 최소 1,024이며 일반적으로 `max_tokens`보다 작아야 한다. `0`은 이 예제 내부의 **확장 추론 비활성화 선택**이지 `budget_tokens: 0`을 전송하라는 뜻이 아니다. 모델에 따라 수동 예산 대신 `adaptive`나 `effort`를 사용하거나 비활성화할 수 없으므로, 해당 모델의 최신 API 문서와 출력 한도를 확인해야 한다.[^7]
+
 ---
 
-## 5. 정량적 실측 비교 (The Receipts)
+<a id="5-정량적-실측-비교-the-receipts"></a>
 
-사내 1,000건의 복합 기술 질의(수학, 아키텍처, 코드 디버깅, 일반 Q&A 혼합)를 대상으로 측정한 결과이다.
+## 5. 제안한 라우팅은 어떻게 검증할까?
 
-| 운영 방식 | 1,000건당 총 출력 토큰 | 1,000건당 API 비용 | p95 지연 시간 | 정확도 (정답률) |
-|---|---|---|---|---|
-| **전수 Max Thinking 모드 (고정 32K)** | 31,400,000 토큰 | $471.00 | 48.2초 | 91.4% |
-| **Thinking 모드 미사용 (표준 4K)** | 2,100,000 토큰 | $31.50 | 2.8초 | 68.2% (고난도 추론 대거 실패) |
-| **Jev 사전 계측 기반 동적 예산 라우팅** | **6,800,000 토큰** | **$102.14** | **6.4초** | **90.8%** |
-| **개선 지표** | **78.3% 토큰 절감** | **78.3% 비용 절감** | **7.5배 속도 향상** | **정확도 손실 0.6%p 이내** |
+이 설계의 비용·속도·정확도 개선은 아직 확인되지 않았다.
 
-단순한 전수 Max 할당 대비 **비용과 토큰을 78% 이상 절감**하면서도, 고난도 문제에만 선별적으로 대용량 추론 토큰을 투입하여 전체 성공률 90.8%를 온전히 유지했다.
+검증하려면 실제 업무를 대표하는 요청과 정답 또는 평가 기준을 마련하고, 같은 모델·문맥·데이터에서 **고정 추론 설정**, **낮은 추론 설정**, **Jev 기반 동적 설정**을 비교한다. 수학, 코드 수정, 일반 질의처럼 유형별 결과도 나눠 보면 어느 요청에서 이득이나 손실이 나는지 알 수 있다.
+
+- **품질**: 전체 성공률뿐 아니라 어려운 요청에서 예산을 적게 잡아 실패한 비율을 확인한다.
+- **비용**: 생성 모델의 입력·출력·추론 토큰과 Jev 호출, 재시도 비용을 모두 포함한다. 요금과 과금 항목은 제공자별로 다르다.
+- **지연**: Jev부터 최종 응답까지의 전체 지연을 측정한다. 평균뿐 아니라 느린 요청을 보는 p95(전체 요청 중 95%가 이 시간 이내에 완료되는 값)도 비교한다.
+
+이 결과가 있어야 해당 워크로드에서 절감 효과가 있는지, 품질 손실이 허용 가능한지 판단할 수 있다.
 
 ---
 
 ## 6. 엔지니어링 한계와 트레이드오프
 
-1. **Jev 사전 평가 지연 시간 (70~150ms)**:
-   - 비록 작지만 L1 계층 호출로 인한 고정 오버헤드가 추가된다. 따라서 100% 자명한 캐시 히트 쿼리는 Jev 앞단(L0 시맨틱 캐시[^3])에서 먼저 끊어내야 한다.
-2. **불확실성 과소평가(Under-budgeting) 위험**:
-   - 겉보기에는 단순해 보이지만 실제로는 깊은 수학적 증명이 숨어 있는 문제의 경우, Jev가 `depth=1`로 과소평가하여 1,024 토큰만 할당받아 모델이 답을 내지 못할 수 있다.
-   - **대응책**: 하이브리드 모델이 사고 예산 고갈(`stop_reason: max_tokens`)로 중단된 경우, $N$을 4배로 증액하여 재시도하는 Fallback 정책을 하네스에 내재화해야 한다.
-
----
+1. **사전 판정의 오버헤드**: Jev 호출이 추가 비용과 지연을 만든다. 반복 요청에는 앞단 캐시를 고려할 수 있지만, 오래되었거나 권한이 다른 답을 재사용하지 않도록 캐시 조건을 설계해야 한다.[^3]
+2. **예산 과소평가**: 짧아 보이는 요청도 실제로 복잡할 수 있다. 답변 품질 검사나 출력 잘림을 확인해 더 높은 설정으로 제한적으로 재시도하는 정책을 고려한다. `stop_reason: max_tokens`는 전체 출력 한도에 도달했다는 신호이지 추론 예산만 소진했다는 증거는 아니다.[^7] 재시도 횟수와 총비용에도 상한을 둔다.
+3. **모델별 설정 차이**: 예제의 숫자가 모든 모델에서 유효하지는 않다. 예산의 최소·최대 범위, 추론 비활성화 가능 여부, 최종 답변을 위한 출력 공간을 모델별로 확인한다.
+4. **보안과 판정 오류**: 사전 판정에 보낼 문맥에 민감한 정보가 있는지 확인하고 서비스의 데이터 처리 정책을 적용한다. 판정 확률을 정답 보증으로 취급하지 말고 평가 데이터에서 보정과 오분류를 확인한다.
 
 ## References
 
-[^1]: Humanity's Last Exam (HLE) Consortium: *Humanity's Last Exam: A Multimodal Benchmark Beyond Memorization* (2026). Published in *Nature* (Jan 2026). [https://agi.safe.ai](https://agi.safe.ai)
-[^2]: TypeSafe AI Official Documentation: *Jev Jaggedness & Question Design Guide* (2026). [https://docs.typesafe.ai](https://docs.typesafe.ai)
+[^1]: Center for AI Safety, Scale AI, HLE Contributors Consortium, [*A benchmark of expert-level academic questions to assess AI capabilities*](https://www.nature.com/articles/s41586-025-09962-4), *Nature* (2026).
+[^2]: TypeSafe AI, [Python SDK 및 예제](https://github.com/typesafe-ai/typesafe-sdk-python), [Score 문서](https://docs.typesafe.ai/go/score).
 [^3]: ingu627.github.io: *추론 라우팅과 요청 캐스케이딩: 2-Tier 게이트웨이와 시맨틱 캐싱* (2026). [/llm/inference-routing-cascading/](/llm/inference-routing-cascading/)
-[^4]: ingu627.github.io: *비생성형 AI 모델 Jev 살펴보기: System One 아키텍처와 LLM 평가의 새로운 패러다임* (2026). [/agent/jev-system-one-decision-model/](/agent/jev-system-one-decision-model/)
+[^4]: ingu627.github.io: *Jev System One 결정 모델: 선택적 제어부터 API 프리미티브와 평가 한계까지* (2026). [/agent/jev-system-one-decision-model/](/agent/jev-system-one-decision-model/)
+[^5]: OpenAI, [*Why we no longer evaluate SWE-bench Verified*](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) (2026).
+[^6]: Artificial Analysis, [*Humanity's Last Exam Benchmark*](https://artificialanalysis.ai/evaluations/humanitys-last-exam).
+[^7]: Anthropic, [*Extended thinking*](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) 및 [*Thinking*](https://platform.claude.com/docs/en/build-with-claude/thinking).
