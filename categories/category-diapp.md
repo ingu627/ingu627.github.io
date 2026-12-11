@@ -7,7 +7,7 @@ author_profile: true
 sidebar_main: true
 ---
 
-Martin Kleppmann과 Chris Riccomini의 *Designing Data-Intensive Applications* 2판을 장별 예제로 정리했다. 초판 글 12편은 **기존 주소와 게시일을 유지**했으며 아래 목록은 게시일이 아니라 **2판 장 순서**다.
+Martin Kleppmann과 Chris Riccomini의 *Designing Data-Intensive Applications* 2판을 장별 예제로 정리했다. 초판 글 12편은 **기존 주소와 최초 게시일을 유지**했으며 아래 목록은 게시일이 아니라 **2판 장 순서**다. 각 글의 게시일과 수정일을 구분해 표시하며, 기존 글은 같은 날 2판으로 개편했으므로 수정일이 같을 수 있다.
 
 ## 초판을 읽었다면 어디부터 다시 볼까?
 
@@ -20,4 +20,4 @@ Martin Kleppmann과 Chris Riccomini의 *Designing Data-Intensive Applications* 2
 ## 2판 장별 글
 
 {% assign posts = site.categories.diapp | sort: "ddia_chapter" %}
-{% for post in posts %} {% include archive-single.html type=page.entries_layout %} {% endfor %}
+{% for post in posts %} {% include archive-single.html type=page.entries_layout show_date_labels=true %} {% endfor %}

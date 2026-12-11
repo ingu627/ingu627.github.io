@@ -29,7 +29,7 @@
 		  <p class="archive__item-excerpt"><i class="far fa-folder-open"></i> {{ post.categories }}</p>
 	  {% endif %}
 
-    {% include page__meta.html type=include.type %}
+    {% include page__meta.html type=include.type show_date_labels=include.show_date_labels %}
     {% if post.excerpt %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify | strip_html | truncate: 160 }}</p>{% endif %}
   </article>
 </div>
