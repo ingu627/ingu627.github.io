@@ -7,7 +7,7 @@ tags: [llm, model-serving, inference, 모델서빙, 추론, 기초]
 toc: true
 toc_sticky: true
 sidebar_main: true
-date: 2026-12-02
+date: 2026-12-03 00:00:01 +0900
 last_modified_at: 2026-12-03
 ---
 
